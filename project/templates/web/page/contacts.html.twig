@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{# Texts come from the editable "contacts" page (admin → Site → Contacts); translations are the defaults. #}
+{% set contacts_page = page('contacts') %}
+{% set heading = contacts_page.title ?? 'contacts.title'|trans %}
+{% set crumbs = [[site().artistName, url('home')], [heading, url('contacts')]] %}
+
+{% block title %}{{ contacts_page.seoTitle ?? heading }}{% endblock %}
+{% block description %}{{ contacts_page.seoDescription ?? 'contacts.description'|trans({artist: site().artistName}) }}{% endblock %}
+
+{% block structured_data %}
+    {{ json_ld(
+        ld_page('ContactPage', heading, url('contacts')),
+        ld_person()
+    ) }}
+{% endblock %}
+
+{% block body %}
+    {% set site = site() %}
+    <div class="container section narrow">
+        <header class="page-header">
+            {% include 'web/_breadcrumbs.html.twig' with {crumbs: crumbs} only %}
+            <h1 class="page-title">{{ heading }}</h1>
+            <p class="page-lead">{{ contacts_page.lead ?? 'contacts.lead'|trans }}</p>
+        </header>
+
+        <dl class="contacts">
+            {% if site.contactEmail %}
+                <dt>{{ 'contacts.email'|trans }}</dt>
+                <dd><a href="mailto:{{ site.contactEmail }}">{{ site.contactEmail }}</a></dd>
+            {% endif %}
+            {% if site.contactPhone %}
+                <dt>{{ 'contacts.phone'|trans }}</dt>
+                <dd><a href="tel:{{ site.contactPhone|replace({' ': '', '(': '', ')': '', '-': ''}) }}">{{ site.contactPhone }}</a></dd>
+            {% endif %}
+            {% if site.location %}
+                <dt>{{ 'contacts.location'|trans }}</dt>
+                <dd>{{ site.location }}</dd>
+            {% endif %}
+        </dl>
+
+        {% if contacts_page.bodyHtml ?? null %}
+            <div class="prose contacts-text">{{ contacts_page.bodyHtml|raw }}</div>
+        {% endif %}
+
+        {% if site.socialLinks is not empty %}
+            <h2 class="section-title">{{ 'contacts.social'|trans }}</h2>
+            {% include 'web/_social_links.html.twig' %}
+        {% endif %}
+
+        {% if not site.contactEmail and not site.contactPhone and site.socialLinks is empty %}
+            <p class="empty-state">{{ 'contacts.empty'|trans }}</p>
+        {% endif %}
+    </div>
+{% endblock %}

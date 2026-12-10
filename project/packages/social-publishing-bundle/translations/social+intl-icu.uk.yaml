@@ -1,0 +1,54 @@
+# Domain social: publishing core (errors, channels form). ICU MessageFormat.
+publication:
+    invalid_transition: Дія «{action}» неможлива для публікації в статусі {status}.
+    action:
+        mark_due: поставити в чергу
+        start_processing: почати публікацію
+        mark_published: позначити опублікованою
+        fail_attempt: зафіксувати помилку
+        fail: позначити помилку
+        retry: повторити
+        cancel: скасувати
+        revise: змінити контент
+    subject_not_publishable: Цю роботу зараз не можна публікувати в соцмережах (вона не опублікована або приватна).
+    account_not_connected: Акаунт {platform} не підключено (Адмінка → Соцмережі).
+    images_removed: Частину фото публікації видалено. Збережіть роботу ще раз, щоб оновити публікацію.
+    image_processing: Фото «{file}» ще обробляється.
+    unexpected_error: 'Неочікувана помилка: {class}. Деталі — у логах застосунку.'
+    interrupted: 'Публікацію перервано (worker зупинився під час виконання). Перевірте акаунт: якщо поста немає — натисніть «Повторити».'
+    busy: Публікація саме виконується. Спробуйте зберегти ще раз за хвилину.
+    update_unsupported: '{platform} не дозволяє редагувати опублікований пост.'
+api:
+    reconnect: '{error} Підключіть акаунт заново (Адмінка → Соцмережі).'
+    response: '{platform} API: {message}'
+    connection: '{platform} API: помилка з''єднання: {message}'
+    uncertain: '{error} Результат невідомий: перевірте акаунт, і якщо публікації немає — натисніть «Повторити».'
+    missing_field: '{platform} API: у відповіді немає поля «{field}».'
+account:
+    token_expired: Термін дії токена минув.
+    token_refresh_failed: 'Не вдалося оновити токен: {error}'
+status:
+    pending: У черзі
+    scheduled: Заплановано
+    processing: Публікується
+    published: Опубліковано
+    failed: Помилка
+    cancelled: Скасовано
+form:
+    intro: Увімкніть платформи, де має з'явитися робота. Після збереження публікації створюються або оновлюються у фоні. Порожні текстові поля — береться назва, опис і теги роботи, тож їхні зміни теж потраплять у соцмережі.
+    not_publishable: Публікувати можна лише опубліковану роботу з видимістю «Публічна» або «Лише соцмережі».
+    no_integrations: Не встановлено жодної інтеграції із соцмережами.
+    account_not_connected: Акаунт не підключено.
+    connect: Підключити
+    scheduled_at: Дата публікації
+    scheduled_at_help: Порожньо — якомога швидше. Стосується нових публікацій і ще не виконаних.
+    publication: Публікація
+    status: Статус
+    date: Дата
+    photos: '{count, plural, one {фото} few {фото} many {фото} other {фото}}'
+    outdated: На платформі стара версія
+    outdated_help: Робота змінилася після публікації, а платформа не дозволяє редагувати пост.
+    updating: Оновлення
+    open: Відкрити
+    no_images: У роботи ще немає фото.
+    image_processing: Обробляється…

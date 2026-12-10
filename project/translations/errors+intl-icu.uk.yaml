@@ -1,0 +1,15 @@
+# Exception messages and persisted errors (TranslatableText). ICU MessageFormat.
+catalog:
+    publish_without_images: Не можна опублікувати роботу без жодної фотографії.
+    invalid_status_transition: Неможливий перехід статусу {from} → {to}.
+    image_order_mismatch: Новий порядок має містити рівно всі фотографії цієї роботи.
+image:
+    unreadable: Файл не вдалося прочитати.
+    empty: Файл порожній.
+    too_large: 'Файл завеликий: максимум {max_mb} МБ.'
+    unsupported_type: Дозволені лише JPEG, PNG та WebP.
+    corrupted: Файл пошкоджений або не є зображенням.
+    too_many_pixels: Зображення має завелику роздільну здатність.
+admin_user:
+    invalid_email: Некоректний email.
+    password_too_short: '{min, plural, one {Пароль має містити щонайменше # символ.} few {Пароль має містити щонайменше # символи.} many {Пароль має містити щонайменше # символів.} other {Пароль має містити щонайменше # символу.}}'

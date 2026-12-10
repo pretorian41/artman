@@ -1,0 +1,15 @@
+# Exception messages and persisted errors (TranslatableText). ICU MessageFormat.
+catalog:
+    publish_without_images: A work cannot be published without at least one photo.
+    invalid_status_transition: Status transition {from} → {to} is not allowed.
+    image_order_mismatch: The new order must contain exactly all photos of this work.
+image:
+    unreadable: The file could not be read.
+    empty: The file is empty.
+    too_large: 'The file is too large: {max_mb} MB maximum.'
+    unsupported_type: Only JPEG, PNG and WebP are allowed.
+    corrupted: The file is corrupted or is not an image.
+    too_many_pixels: The image resolution is too high.
+admin_user:
+    invalid_email: Invalid email.
+    password_too_short: '{min, plural, one {The password must be at least # character long.} other {The password must be at least # characters long.}}'

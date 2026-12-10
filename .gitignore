@@ -1,0 +1,78 @@
+# The application has its own project/.gitignore (Symfony recipes); this file covers the whole repository.
+
+# ---- Secrets and keys -------------------------------------------------------
+# Real environment values live only on the server (/opt/artman/.env.prod) or outside the repo.
+.env.prod
+.env.*.local
+.env.local
+*.env.prod
+**/config/secrets/prod/prod.decrypt.private.php
+# Private keys, certificates, keystores
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+*.jks
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.ppk
+# restic / backup credentials, SSH keys for the backup target
+devops/backup-ssh/
+**/backup-ssh/
+# Cloud / API credentials that tools may drop into the tree
+*.secret
+*.secrets
+secrets.json
+credentials.json
+service-account*.json
+.netrc
+.npmrc
+auth.json
+
+# ---- Home deployment (devops/homelab) -----------------------------------------
+devops/homelab/homelab.env
+devops/homelab/mikrotik/out/
+
+# ---- Dependencies -------------------------------------------------------------
+vendor/
+node_modules/
+project/packages/*/composer.lock
+project/assets/vendor/
+
+# ---- Build output, caches, runtime data ---------------------------------------
+project/var/
+project/public/assets/
+project/public/bundles/
+.phpunit.cache/
+.phpunit.result.cache
+.php-cs-fixer.cache
+.php-cs-fixer.php
+phpstan.neon
+.phpstan-cache/
+coverage/
+*.cache
+*.log
+
+# ---- Local data that must not leak ---------------------------------------------
+# Database dumps, archives, photo collections
+*.sql
+*.sql.gz
+*.dump
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+*.bak
+
+# ---- Editors and OS -----------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

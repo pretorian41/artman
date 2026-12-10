@@ -1,0 +1,63 @@
+framework:
+    messenger:
+        failure_transport: failed
+
+        transports:
+            # No Redis/RabbitMQ: the Doctrine transport on PostgreSQL (SELECT … FOR UPDATE SKIP LOCKED)
+            # is enough for the project's scale, and messages are committed in the same transaction as the data.
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    queue_name: async
+                retry_strategy:
+                    max_retries: 3
+                    delay: 60000       # 1 min
+                    multiplier: 4      # exponential backoff: 1, 4, 16 min
+                    max_delay: 3600000
+            # Publications: one queue per platform (social_publishing.transport_pattern) and a dedicated worker,
+            # so rate limits or failures of one network do not delay another. The custom retry with backoff and statuses
+            # lives in the bundle (PublicationRunner); the transport retry_strategy is only for infrastructure failures.
+            social_instagram:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    queue_name: social_instagram
+                retry_strategy:
+                    max_retries: 3
+                    delay: 60000
+                    multiplier: 4
+            social_pinterest:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    queue_name: social_pinterest
+                retry_strategy:
+                    max_retries: 3
+                    delay: 60000
+                    multiplier: 4
+            # Bulk photo import (artman/bulk-import-bundle, bulk_import.transport): its own queue and worker,
+            # so thousands of queued photos do not delay thumbnails of photos uploaded in the admin.
+            import:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    queue_name: import
+                retry_strategy:
+                    max_retries: 3
+                    delay: 60000
+                    multiplier: 4
+            failed:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                options:
+                    queue_name: failed
+
+        routing:
+            'App\Application\Media\Message\ProcessProjectImage': async
+            'App\Application\Media\Message\GenerateImageVariants': async
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                async: 'in-memory://'
+                social_instagram: 'in-memory://'
+                social_pinterest: 'in-memory://'
+                import: 'in-memory://'
+                failed: 'in-memory://'

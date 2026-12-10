@@ -1,0 +1,109 @@
+{# Form theme for social network channels. Enable via twig.form_themes or EasyAdmin Crud::addFormTheme(). #}
+{# Markup — Bootstrap 5 (EasyAdmin, the standard bootstrap_5_layout theme). #}
+
+{% block social_channels_widget %}
+    {% if not has_integrations %}
+        <p class="form-text">{{ 'form.no_integrations'|trans({}, 'social') }}</p>
+    {% else %}
+        {% if not publishable %}
+            <div class="alert alert-warning">{{ 'form.not_publishable'|trans({}, 'social') }}</div>
+        {% endif %}
+        {{ form_errors(form) }}
+        <p class="form-text">{{ 'form.intro'|trans({}, 'social') }}</p>
+        <div class="social-channels">
+            {% for child in form|filter(child => child.vars.name != 'scheduledAt') %}
+                {{ form_row(child) }}
+            {% endfor %}
+        </div>
+        {{ form_row(form.scheduledAt) }}
+    {% endif %}
+{% endblock %}
+
+{% block social_channel_row %}
+    {% set integration = form.vars.integration %}
+    {% set account = form.vars.account %}
+    {% set has_errors = form.vars.errors|length > 0 or not form.vars.valid %}
+    <section class="social-channel card mb-3{{ has_errors ? ' border-danger' }}" data-social-channel="{{ integration.key }}">
+        <div class="card-header d-flex flex-wrap align-items-center gap-2">
+            <i class="{{ integration.icon }}" aria-hidden="true"></i>
+            <div class="form-check form-switch m-0">
+                {{ form_widget(form.enabled, {attr: {class: 'form-check-input', role: 'switch', disabled: account is null and not form.enabled.vars.data}}) }}
+                <label class="form-check-label fw-semibold" for="{{ form.enabled.vars.id }}">{{ integration.label }}</label>
+            </div>
+            <span class="text-secondary small ms-auto">
+                {% if account %}
+                    @{{ account.username }}
+                {% else %}
+                    {{ 'form.account_not_connected'|trans({}, 'social') }}
+                    {% if form.vars.accounts_url %}<a href="{{ form.vars.accounts_url }}">{{ 'form.connect'|trans({}, 'social') }}</a>{% endif %}
+                {% endif %}
+            </span>
+        </div>
+        <div class="card-body">
+            {% for error in form.vars.errors %}
+                <div class="alert alert-danger py-2">{{ error.message }}</div>
+            {% endfor %}
+            {{ form_widget(form.options) }}
+            {{ block('social_channel_publications') }}
+        </div>
+    </section>
+{% endblock %}
+
+{% block social_channel_publications %}
+    {% set publications = form.vars.publications|filter(p => p.status.value != 'CANCELLED') %}
+    {% if publications is not empty %}
+        <table class="table table-sm social-publications mt-3 mb-0">
+            <thead><tr>
+                <th>{{ 'form.publication'|trans({}, 'social') }}</th>
+                <th>{{ 'form.status'|trans({}, 'social') }}</th>
+                <th>{{ 'form.date'|trans({}, 'social') }}</th>
+                <th></th>
+            </tr></thead>
+            <tbody>
+            {% for publication in publications %}
+                <tr>
+                    <td>{{ publication.imageIds|length }} {{ 'form.photos'|trans({count: publication.imageIds|length}, 'social') }}</td>
+                    <td>
+                        <span class="badge {{ {PUBLISHED: 'bg-success', FAILED: 'bg-danger', SCHEDULED: 'bg-info', PENDING: 'bg-warning text-dark', PROCESSING: 'bg-warning text-dark'}[publication.status.value] ?? 'bg-secondary' }}">
+                            {{ ('status.' ~ publication.status.value|lower)|trans({}, 'social') }}
+                        </span>
+                        {% if publication.outdated %}
+                            <span class="badge bg-secondary" title="{{ 'form.outdated_help'|trans({}, 'social') }}">{{ 'form.outdated'|trans({}, 'social') }}</span>
+                        {% elseif not publication.newPost and publication.status.value in ['PENDING', 'SCHEDULED', 'PROCESSING'] %}
+                            <span class="badge bg-light text-dark">{{ 'form.updating'|trans({}, 'social') }}</span>
+                        {% endif %}
+                        {% if publication.error and publication.status.value == 'FAILED' %}
+                            <div class="small text-danger">{{ publication.error|trans }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="text-nowrap">{{ (publication.publishedAt ?? publication.scheduledAt)|date('d.m.Y H:i') }}</td>
+                    <td>{% if publication.externalUrl %}<a href="{{ publication.externalUrl }}" target="_blank" rel="noopener">{{ 'form.open'|trans({}, 'social') }}</a>{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
+
+{% block social_subject_images_widget %}
+    {% if choices is empty %}
+        <p class="form-text">{{ 'form.no_images'|trans({}, 'social') }}</p>
+    {% else %}
+        <div class="social-images d-flex flex-wrap gap-2" {{ block('widget_container_attributes') }}>
+            {% for child in form %}
+                {% set image = images[child.vars.value] %}
+                {% set disabled = child.vars.attr.disabled is defined %}
+                <label class="social-image border rounded p-1 text-center small{{ disabled ? ' opacity-50' }}" style="width: 120px">
+                    {% if image.thumbnailUrl %}
+                        <img src="{{ image.thumbnailUrl }}" alt="{{ image.altText ?? '' }}" loading="lazy" class="d-block mx-auto mb-1" style="max-width: 110px; max-height: 110px">
+                    {% else %}
+                        <span class="d-block py-4 text-secondary">{{ 'form.image_processing'|trans({}, 'social') }}</span>
+                    {% endif %}
+                    {{ form_widget(child, {attr: {class: 'form-check-input'}}) }}
+                    <span class="d-block text-secondary">{{ image.width }}×{{ image.height }}</span>
+                    {% if disabled and ineligible_label %}<span class="d-block text-danger">{{ ineligible_label|trans({}, translation_domain) }}</span>{% endif %}
+                </label>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

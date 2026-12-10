@@ -1,0 +1,42 @@
+# Base catalog for integration and functional tests.
+# Slugs are prefixed with test- to avoid clashing with categories from the migration.
+
+App\Domain\Catalog\Entity\Category:
+    category_painting:
+        __construct: ['Тестовий живопис']
+        slug: test-painting
+        position: 100
+
+App\Domain\Catalog\Entity\Tag:
+    tag_acrylic:
+        __construct: ['Акрил', 'akryl']
+    tag_ukraine:
+        __construct: ['Україна', 'ukraina']
+
+App\Domain\Catalog\Entity\Project:
+    project_draft:
+        __construct: ['Чернетка без фото']
+        slug: test-draft
+        category: '@category_painting'
+    project_with_images:
+        __construct: ['Соняшники']
+        slug: test-sunflowers
+        category: '@category_painting'
+        description: <sentence()>
+        __calls:
+            - addTag: ['@tag_acrylic']
+            - addTag: ['@tag_ukraine']
+
+App\Domain\Catalog\Entity\ProjectImage:
+    image_1:
+        __construct: ['@project_with_images', 'photo-1.jpg', 'originals/te/test-1.jpg', 'image/jpeg', 1024, 800, 600]
+        __calls:
+            - moveTo: [0]
+    image_2:
+        __construct: ['@project_with_images', 'photo-2.jpg', 'originals/te/test-2.jpg', 'image/jpeg', 1024, 800, 600]
+        __calls:
+            - moveTo: [1]
+    image_3:
+        __construct: ['@project_with_images', 'photo-3.jpg', 'originals/te/test-3.jpg', 'image/jpeg', 1024, 800, 600]
+        __calls:
+            - moveTo: [2]

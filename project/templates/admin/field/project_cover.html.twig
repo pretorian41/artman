@@ -1,0 +1,10 @@
+{# Thumbnail of the project's first photo in the project list #}
+{% trans_default_domain 'admin' %}
+{% set cover = entity.instance.coverImage %}
+{% if cover and cover.thumbnailPath %}
+    <img src="{{ media_url(cover.thumbnailPath) }}" alt="{{ cover.altText ?? '' }}" class="ya-cover" loading="lazy">
+{% elseif cover %}
+    <span class="ya-cover ya-cover-pending" title="{{ 'image.processing'|trans }}"><twig:ea:Icon name="fa fa-hourglass-half" /></span>
+{% else %}
+    <span class="ya-cover ya-cover-empty" title="{{ 'image.none'|trans }}"><twig:ea:Icon name="fa fa-image" /></span>
+{% endif %}

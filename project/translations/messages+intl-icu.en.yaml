@@ -1,0 +1,70 @@
+site:
+    breadcrumbs: Breadcrumbs
+    skip_to_content: Skip to content
+    main_menu: Main menu
+    language: Language
+    switch_language: Українська версія
+    theme_toggle: Light / dark theme
+    theme_dark: Switch to dark theme
+    theme_light: Switch to light theme
+nav:
+    portfolio: Portfolio
+    about: About
+    contacts: Contact
+home:
+    view_portfolio: View portfolio
+    about_me: About me
+    featured: Selected works
+    directions: Disciplines
+    follow: Follow for new works
+portfolio:
+    title: Portfolio
+    all_works: All works
+    categories: Categories
+    tag_title: Works tagged “{tag}”
+    page_suffix: ' — page {page}'
+    category_description: '{category}: works by {artist}.'
+    tag_description: Works by {artist} tagged “{tag}”.
+    empty: No published works here yet.
+    works_count: '{count, plural, one {# work} other {# works}}'
+pagination:
+    label: Pages
+    previous: Previous
+    next: Next
+    status: Page {page} of {pages}
+project:
+    medium: Medium
+    size: Size (h × w)
+    size_3d: Size (h × w × d)
+    cm: cm
+    photo_alt: '{title} — photo {number}'
+    tags: Tags
+    all_works: All works
+    photo_viewer: Photo viewer
+    close: Close
+    photos: Photos of the work
+    photo_position: 'Photo {number} of {count}'
+    previous_photo: Previous photo
+    next_photo: Next photo
+about:
+    title: About me
+    contact_me: Get in touch
+contacts:
+    title: Contact
+    lead: Write about commissions, collaborations or exhibitions.
+    description: 'How to contact {artist}: commissions, collaborations, exhibitions.'
+    email: Email
+    phone: Phone
+    location: City
+    social: Social media
+    empty: Contact details have not been added yet.
+error:
+    not_found_title: Page not found
+    not_found_text: The work may have moved or the link is out of date. Try starting from the portfolio.
+    to_portfolio: Go to portfolio
+    to_home: Go to home page
+    browse_categories: Or pick a discipline
+    latest_works: Latest works
+    server_title: Something went wrong
+    server_text: We already know about the problem. Please refresh the page in a few minutes.
+    code: Error code {code}

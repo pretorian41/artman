@@ -1,0 +1,2 @@
+social_links:
+    url_platform_mismatch: 'This link does not look like a {platform} profile. Choose another platform or "detect automatically".'

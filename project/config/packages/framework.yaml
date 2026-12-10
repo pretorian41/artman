@@ -1,0 +1,12 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    session: true
+    # Caddy acts as a reverse proxy in front of PHP-FPM.
+    trusted_proxies: '%env(TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

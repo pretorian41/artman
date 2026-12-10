@@ -1,0 +1,20 @@
+# Domain pinterest: Pinterest integration. ICU MessageFormat.
+content:
+    no_board: Choose a Pinterest board.
+    title_length: The Pin title must be 1 to {max} characters long.
+    description_too_long: The Pin description is limited to {max} characters.
+    no_images: The work has no photos yet.
+    too_many_pins: At most {max} Pins per work.
+api:
+    no_username: 'Pinterest API: could not get the account username.'
+    no_refresh_token: No refresh token.
+    no_pin_id: Pinterest did not return a Pin ID. Check the board before retrying.
+form:
+    board: Board
+    board_placeholder: — choose —
+    board_help: Boards of the connected account.
+    boards_error: 'Could not load boards: {error}'
+    images: Photos
+    images_help: A separate Pin for each selected photo (up to {max}); nothing selected means the cover only. Every Pin links to the work page.
+    title: Title
+    description: Description

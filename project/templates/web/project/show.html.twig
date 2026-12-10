@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+
+{# Rendered width of a gallery photo (matches .project-layout in app.css). #}
+{% set gallery_sizes = '(min-width: 1100px) 720px, 100vw' %}
+
+{% block title %}{{ project.seoTitle }}{% endblock %}
+{% block description %}{{ project.seoDescription }}{% endblock %}
+{% block canonical %}{{ url('project_show', {slug: project.slug}) }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block robots %}
+    {% if not project.isIndexable %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+
+{% block og_image %}
+    {% if project.cover %}
+        <meta property="og:image" content="{{ project.cover.url }}">
+        <meta property="og:image:width" content="{{ project.cover.width }}">
+        <meta property="og:image:height" content="{{ project.cover.height }}">
+        <meta property="og:image:alt" content="{{ project.cover.alt }}">
+    {% endif %}
+    <meta property="article:published_time" content="{{ project.publishedAt|date('c') }}">
+{% endblock %}
+
+{% set project_url = url('project_show', {slug: project.slug}) %}
+{% set crumbs = [[site().artistName, url('home')], ['portfolio.title'|trans, url('portfolio')]] %}
+{% if project.category %}
+    {% set crumbs = crumbs|merge([[project.category.name, url('portfolio_category', {slug: project.category.slug})]]) %}
+{% endif %}
+{% set crumbs = crumbs|merge([[project.title, project_url]]) %}
+
+{# The first photo is the LCP element: start loading it before the CSS and the gallery markup are parsed. #}
+{% block head_extra %}
+    {% if project.cover %}
+        <link rel="preload" as="image" href="{{ project.cover.url }}" imagesrcset="{{ project.cover.srcset }}" imagesizes="{{ gallery_sizes }}" fetchpriority="high">
+    {% endif %}
+{% endblock %}
+
+{% block structured_data %}
+    {{ json_ld(ld_artwork(project, project_url), ld_person()) }}
+{% endblock %}
+
+{% block body %}
+    <article class="container section project">
+        <header class="page-header">
+            {% include 'web/_breadcrumbs.html.twig' with {crumbs: crumbs} only %}
+            <h1 class="page-title">{{ project.title }}</h1>
+            <p class="project-date">{% include 'web/project/_date.html.twig' %}</p>
+        </header>
+
+        <div class="project-layout">
+            {% set photo_count = project.images|length %}
+            <div class="project-gallery" data-controller="lightbox slider" data-action="lightbox:show->slider#sync">
+                <div class="slider">
+                    {# Without JS: a horizontally scrollable strip with snap points; thumbnails are anchors. #}
+                    <ul class="slider-track" data-slider-target="track" data-action="keydown->slider#keydown" tabindex="0" aria-label="{{ 'project.photos'|trans }}">
+                        {% for image in project.images %}
+                            <li class="slider-slide" id="photo-{{ loop.index }}" data-slider-target="slide" aria-label="{{ 'project.photo_position'|trans({number: loop.index, count: photo_count}) }}">
+                                <a class="has-ring" href="{{ image.url }}" data-lightbox-target="link" data-action="lightbox#open" data-index="{{ loop.index0 }}">
+                                    <img src="{{ image.url }}"
+                                         srcset="{{ image.srcset }}"
+                                         sizes="{{ gallery_sizes }}"
+                                         width="{{ image.width }}" height="{{ image.height }}"
+                                         alt="{{ image.alt }}"
+                                         loading="{{ loop.first ? 'eager' : 'lazy' }}" decoding="async"
+                                         {% if loop.first %}fetchpriority="high"{% endif %}>
+                                    <md-focus-ring></md-focus-ring>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if photo_count > 1 %}
+                        <md-icon-button class="slider-nav slider-prev" data-slider-target="prev" data-action="click->slider#previous" aria-label="{{ 'project.previous_photo'|trans }}" hidden>
+                            <md-icon>{% include 'web/_icon.html.twig' with {name: 'chevron_left'} only %}</md-icon>
+                        </md-icon-button>
+                        <md-icon-button class="slider-nav slider-next" data-slider-target="next" data-action="click->slider#next" aria-label="{{ 'project.next_photo'|trans }}" hidden>
+                            <md-icon>{% include 'web/_icon.html.twig' with {name: 'chevron_right'} only %}</md-icon>
+                        </md-icon-button>
+                        <p class="slider-counter" data-slider-target="counter" aria-hidden="true" hidden>1 / {{ photo_count }}</p>
+                    {% endif %}
+                </div>
+
+                {% if photo_count > 1 %}
+                    <ol class="slider-thumbs" data-slider-target="thumbs" aria-label="{{ 'project.photos'|trans }}">
+                        {% for image in project.images %}
+                            <li>
+                                <a class="slider-thumb has-ring" href="#photo-{{ loop.index }}" data-slider-target="thumb" data-action="slider#select" data-index="{{ loop.index0 }}" {% if loop.first %}aria-current="true"{% endif %}>
+                                    <img src="{{ image.thumbnailUrl }}" width="{{ image.thumbnailWidth }}" height="{{ image.thumbnailHeight }}" alt="{{ 'project.photo_position'|trans({number: loop.index, count: photo_count}) }}" loading="lazy" decoding="async">
+                                    <md-focus-ring></md-focus-ring>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+
+                <dialog class="lightbox" data-lightbox-target="dialog" data-action="click->lightbox#backdrop keydown->lightbox#keydown" aria-label="{{ 'project.photo_viewer'|trans }}">
+                    <img class="lightbox-image" data-lightbox-target="image" alt="">
+                    <md-icon-button class="lightbox-close" data-action="click->lightbox#close" aria-label="{{ 'project.close'|trans }}">
+                        <md-icon>{% include 'web/_icon.html.twig' with {name: 'close'} only %}</md-icon>
+                    </md-icon-button>
+                    {% if photo_count > 1 %}
+                        <md-icon-button class="lightbox-nav lightbox-prev" data-action="click->lightbox#previous" aria-label="{{ 'project.previous_photo'|trans }}">
+                            <md-icon>{% include 'web/_icon.html.twig' with {name: 'chevron_left'} only %}</md-icon>
+                        </md-icon-button>
+                        <md-icon-button class="lightbox-nav lightbox-next" data-action="click->lightbox#next" aria-label="{{ 'project.next_photo'|trans }}">
+                            <md-icon>{% include 'web/_icon.html.twig' with {name: 'chevron_right'} only %}</md-icon>
+                        </md-icon-button>
+                    {% endif %}
+                </dialog>
+            </div>
+
+            <aside class="project-info">
+                {% include 'web/project/_details.html.twig' with {details: project.details} only %}
+
+                {% if project.description %}
+                    <div class="prose">{{ project.description|paragraphs }}</div>
+                {% endif %}
+
+                {% if project.tags is not empty %}
+                    {% if project.description %}<md-divider></md-divider>{% endif %}
+                    <ul class="tags" aria-label="{{ 'project.tags'|trans }}">
+                        {% for tag in project.tags %}
+                            <li><a class="tag has-ripple has-ring" href="{{ path('portfolio_tag', {slug: tag.slug}) }}">#{{ tag.name }}{% include 'web/_md_state.html.twig' %}</a></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {# Links to social media posts will appear together with publications (stage 5). #}
+                {% block project_social %}{% endblock %}
+
+                <p class="project-back">
+                    <a class="button button--text has-ripple has-ring" href="{{ path('portfolio') }}">{% include 'web/_icon.html.twig' with {name: 'arrow_back'} only %}{{ 'project.all_works'|trans }}{% include 'web/_md_state.html.twig' %}</a>
+                </p>
+            </aside>
+        </div>
+    </article>
+{% endblock %}

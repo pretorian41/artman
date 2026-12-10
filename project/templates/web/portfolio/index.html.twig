@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% set pager = listing.projects %}
+{% set route = app.request.attributes.get('_route') %}
+{% set params = app.request.attributes.get('_route_params') %}
+{% set page_url = url(route, pager.page > 1 ? params|merge({page: pager.page}) : params) %}
+{# The current category or tag (both have name, description and SEO overrides). #}
+{% set term = listing.category ?: listing.tag %}
+
+{# Plain text (not Markup): used in <title>, JSON-LD and breadcrumbs. #}
+{% set heading_text = listing.category ? listing.category.name : (listing.tag ? 'portfolio.tag_title'|trans({tag: listing.tag.name}) : 'portfolio.title'|trans) %}
+
+{% set crumbs = [[site().artistName, url('home')], ['portfolio.title'|trans, url('portfolio')]] %}
+{% if term %}
+    {% set crumbs = crumbs|merge([[heading_text, url(route, params)]]) %}
+{% endif %}
+
+{% block title -%}
+    {{ term and term.seoTitle ? term.seoTitle : heading_text }}{% if pager.page > 1 %}{{ 'portfolio.page_suffix'|trans({page: pager.page}) }}{% endif %}
+{%- endblock %}
+
+{% block description -%}
+    {%- if term and term.seoDescription -%}{{ term.seoDescription }}
+    {%- elseif term and term.description -%}{{ term.description|u.truncate(160, '…', false) }}
+    {%- elseif listing.category -%}{{ 'portfolio.category_description'|trans({category: listing.category.name, artist: site().artistName}) }}
+    {%- elseif listing.tag -%}{{ 'portfolio.tag_description'|trans({tag: listing.tag.name, artist: site().artistName}) }}
+    {%- endif -%}
+{%- endblock %}
+
+{# Each pagination page has its own canonical. #}
+{% block canonical %}{{ page_url }}{% endblock %}
+
+{# A tag page without its own text duplicates the portfolio grid: keep links followable, but out of the index. #}
+{% block robots %}
+    {% if listing.tag and not listing.tag.indexable %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
+
+{% block og_image %}
+    {% set cover = pager.items is not empty ? pager.items[0].cover : null %}
+    {% if cover %}
+        <meta property="og:image" content="{{ cover.url }}">
+        <meta property="og:image:width" content="{{ cover.width }}">
+        <meta property="og:image:height" content="{{ cover.height }}">
+        <meta property="og:image:alt" content="{{ cover.alt }}">
+    {% endif %}
+{% endblock %}
+
+{% block head_extra %}
+    {% if pager.hasPrevious %}
+        {% set prev = pager.page - 1 %}
+        <link rel="prev" href="{{ url(route, prev > 1 ? params|merge({page: prev}) : params) }}">
+    {% endif %}
+    {% if pager.hasNext %}
+        <link rel="next" href="{{ url(route, params|merge({page: pager.page + 1})) }}">
+    {% endif %}
+{% endblock %}
+
+{% block structured_data %}
+    {{ json_ld(
+        ld_collection(heading_text, page_url, pager.items, term ? term.description : null)
+    ) }}
+{% endblock %}
+
+
+{% block body %}
+    <div class="container section">
+        <header class="page-header">
+            {% include 'web/_breadcrumbs.html.twig' with {crumbs: crumbs} only %}
+            <h1 class="page-title">{{ listing.tag ? '#' ~ listing.tag.name : heading_text }}</h1>
+            {% if term and term.description %}<div class="page-lead prose">{{ term.description|paragraphs }}</div>{% endif %}
+        </header>
+
+        {% include 'web/_category_nav.html.twig' with {categories: categories, current: listing.category ? listing.category.slug : (listing.tag ? false : null)} only %}
+
+        {% if pager.items is empty %}
+            <p class="empty-state">{{ 'portfolio.empty'|trans }}</p>
+        {% else %}
+            <div class="grid">
+                {% for project in pager.items %}
+                    {% include 'web/_project_card.html.twig' with {project: project, eager: loop.index <= 3} only %}
+                {% endfor %}
+            </div>
+            {% include 'web/_pagination.html.twig' with {pager: pager, route: route, params: params} only %}
+        {% endif %}
+    </div>
+{% endblock %}

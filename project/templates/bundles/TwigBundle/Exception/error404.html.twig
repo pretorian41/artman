@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'error.not_found_title'|trans }}{% endblock %}
+{% block canonical %}{{ url('home') }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block body %}
+    {% set suggestions = error_suggestions() %}
+    <div class="container section error-page">
+        <p class="error-code" aria-hidden="true">404</p>
+        <h1 class="page-title">{{ 'error.not_found_title'|trans }}</h1>
+        <p class="error-text">{{ 'error.not_found_text'|trans }}</p>
+        <p class="hero-actions error-actions">
+            <a class="button has-ripple has-ring" href="{{ path('portfolio') }}"><md-elevation></md-elevation>{{ 'error.to_portfolio'|trans }}{% include 'web/_md_state.html.twig' %}</a>
+            <a class="button button--outlined has-ripple has-ring" href="{{ path('home') }}">{{ 'error.to_home'|trans }}{% include 'web/_md_state.html.twig' %}</a>
+        </p>
+
+        {% if suggestions.categories is not empty %}
+            <section class="section error-suggestions">
+                <h2 class="section-title">{{ 'error.browse_categories'|trans }}</h2>
+                {% include 'web/_category_nav.html.twig' with {categories: suggestions.categories, current: false} only %}
+            </section>
+        {% endif %}
+
+        {% if suggestions.latest is not empty %}
+            <section class="section error-suggestions">
+                <h2 class="section-title">{{ 'error.latest_works'|trans }}</h2>
+                <div class="grid">
+                    {% for project in suggestions.latest %}
+                        {% include 'web/_project_card.html.twig' with {project: project} only %}
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

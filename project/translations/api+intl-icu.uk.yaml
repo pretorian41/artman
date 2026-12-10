@@ -1,0 +1,10 @@
+# /api/v1 error texts (Problem Details). ICU MessageFormat.
+problem:
+    invalid_parameters: Некоректні параметри запиту.
+    not_found: Ресурс не знайдено.
+    method_not_allowed: Метод не підтримується для цього ресурсу.
+    server_error: Внутрішня помилка сервера.
+    bad_request: Помилка запиту.
+project:
+    not_found: Роботу не знайдено.
+    filter_not_found: Категорію або тег не знайдено.

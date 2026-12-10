@@ -1,0 +1,20 @@
+# Domain pinterest: Pinterest integration. ICU MessageFormat.
+content:
+    no_board: Оберіть дошку Pinterest.
+    title_length: Заголовок Pin — від 1 до {max} символів.
+    description_too_long: Опис Pin — не більше {max} символів.
+    no_images: У роботи ще немає фото.
+    too_many_pins: Не більше {max} Pins для однієї роботи.
+api:
+    no_username: 'Pinterest API: не вдалося отримати username акаунта.'
+    no_refresh_token: Немає refresh token.
+    no_pin_id: Pinterest не повернув ID Pin. Перевірте дошку перед повтором.
+form:
+    board: Дошка
+    board_placeholder: — оберіть —
+    board_help: Дошки підключеного акаунта.
+    boards_error: 'Не вдалося отримати дошки: {error}'
+    images: Фото
+    images_help: Окремий Pin для кожного обраного фото (до {max}); нічого не обрано — лише обкладинка. Кожен Pin веде на сторінку роботи.
+    title: Заголовок
+    description: Опис

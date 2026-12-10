@@ -1,0 +1,14 @@
+{# details: ArtworkDetails. Catalogue caption: technique and size (the date is shown under the title). #}
+{% if details.medium or details.hasDimensions %}
+    <dl class="artwork-details">
+        {% if details.medium %}
+            <dt>{{ 'project.medium'|trans }}</dt>
+            <dd>{{ details.medium }}</dd>
+        {% endif %}
+        {% if details.hasDimensions %}
+            {% set size = [details.heightCm, details.widthCm]|merge(details.depthCm ? [details.depthCm] : []) %}
+            <dt>{{ (details.depthCm ? 'project.size_3d' : 'project.size')|trans }}</dt>
+            <dd>{{ size|map(v => v|format_number({max_fraction_digit: 1}, locale: app.request.locale))|join(' × ') }} {{ 'project.cm'|trans }}</dd>
+        {% endif %}
+    </dl>
+{% endif %}

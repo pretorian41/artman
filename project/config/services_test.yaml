@@ -1,0 +1,15 @@
+# Services for the test environment only (MicroKernelTrait loads this file automatically).
+services:
+    # Alice fixture loader for App\Tests\Support\FixturesTrait.
+    Nelmio\Alice\FilesLoaderInterface:
+        alias: nelmio_alice.files_loader
+        public: true
+
+    # No real requests to social media APIs in tests: any request without a configured
+    # response throws; tests set responses via FakeHttpApi (setResponseFactory()).
+    # Integrations receive it via social_publishing.http_client (config/packages/social_publishing.yaml).
+    test.social_http_client:
+        class: Symfony\Component\HttpClient\MockHttpClient
+        public: true
+        arguments:
+            $responseFactory: !service { class: App\Tests\Support\NoNetworkResponseFactory }

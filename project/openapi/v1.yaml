@@ -1,0 +1,385 @@
+openapi: 3.1.0
+info:
+  title: Yana Art — Public API
+  version: 1.0.0
+  description: |
+    Публічний read-only API портфоліо для майбутнього SPA та інших клієнтів.
+
+    - Успішні відповіді: `{"data": …}`; списки з пагінацією додатково мають `meta` і `links`.
+    - Помилки: RFC 9457 Problem Details (`application/problem+json`).
+    - Мова: параметр `?locale=uk|en` (за замовчуванням `uk`); `url` у відповідях веде на сторінку сайту тією ж мовою.
+    - Дати — ISO 8601 з часовим зсувом. Поля, що можуть бути порожніми, завжди присутні зі значенням `null`.
+    - Відповіді кешуються: `Cache-Control: public, max-age=60, s-maxage=300`.
+    - Лише опубліковані роботи. Роботи «лише для соцмереж» доступні за slug, але не потрапляють у списки
+      (`seo.indexable = false`).
+    - Некоректний тип параметра (напр. `page=abc`) повертає 422 лише з цією помилкою; решта параметрів у такому разі не перевіряється.
+servers:
+  - url: /api/v1
+
+# Public API: no authentication required.
+security: []
+
+paths:
+  /projects:
+    get:
+      summary: Список опублікованих робіт (від найновішої)
+      operationId: listProjects
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: perPage, in: query, schema: { type: integer, minimum: 1, maximum: 48, default: 12 } }
+        - { name: category, in: query, description: Slug активної категорії, schema: { $ref: '#/components/schemas/Slug' } }
+        - { name: tag, in: query, description: Slug тегу, schema: { $ref: '#/components/schemas/Slug' } }
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Сторінка робіт. Сторінка за межами діапазону повертає порожній `data`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectList' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /featured-projects:
+    get:
+      summary: Рекомендовані роботи (доповнюються найновішими до limit)
+      operationId: listFeaturedProjects
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 24, default: 6 } }
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Роботи
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectSummaryCollection' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /projects/{slug}:
+    get:
+      summary: Робота з галереєю та SEO-метаданими
+      operationId: getProject
+      parameters:
+        - { name: slug, in: path, required: true, schema: { $ref: '#/components/schemas/Slug' } }
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Робота
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /categories:
+    get:
+      summary: Активні категорії, в яких є опубліковані роботи
+      operationId: listCategories
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Категорії в порядку відображення
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoryCollection' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /tags:
+    get:
+      summary: Теги опублікованих робіт
+      operationId: listTags
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Теги за абеткою
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TagCollection' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /site:
+    get:
+      summary: Інформація про художницю, контакти, соцмережі
+      operationId: getSite
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Налаштування сайту
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SiteEnvelope' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+components:
+  parameters:
+    Locale:
+      name: locale
+      in: query
+      description: Мова текстів. Неперекладений контент повертається українською. Відповідь містить заголовок Content-Language.
+      schema: { type: string, enum: [uk, en], default: uk }
+
+  responses:
+    NotFound:
+      description: Ресурс не знайдено
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ValidationFailed:
+      description: Некоректні параметри запиту
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    Slug:
+      type: string
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+
+    Url:
+      type: string
+      pattern: '^https?://'
+
+    DateTime:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$'
+
+    Uuid:
+      type: string
+      pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+
+    Term:
+      type: object
+      additionalProperties: false
+      required: [slug, name]
+      properties:
+        slug: { $ref: '#/components/schemas/Slug' }
+        name: { type: string }
+
+    Thumbnail:
+      type: object
+      additionalProperties: false
+      required: [url, width, height]
+      properties:
+        url: { $ref: '#/components/schemas/Url' }
+        width: { type: integer, minimum: 1 }
+        height: { type: integer, minimum: 1 }
+
+    Image:
+      type: object
+      additionalProperties: false
+      required: [id, url, width, height, alt, thumbnail]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        url: { $ref: '#/components/schemas/Url', description: 'JPEG, довга сторона ≤ 2048 px' }
+        width: { type: integer, minimum: 1 }
+        height: { type: integer, minimum: 1 }
+        alt: { type: string }
+        thumbnail: { $ref: '#/components/schemas/Thumbnail' }
+
+    ProjectSummary:
+      type: object
+      additionalProperties: false
+      required: [id, slug, title, url, category, cover, featured, publishedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug: { $ref: '#/components/schemas/Slug' }
+        title: { type: string }
+        url: { $ref: '#/components/schemas/Url', description: Сторінка роботи на сайті }
+        category: { oneOf: [{ $ref: '#/components/schemas/Term' }, { type: 'null' }] }
+        cover: { oneOf: [{ $ref: '#/components/schemas/Image' }, { type: 'null' }] }
+        featured: { type: boolean }
+        publishedAt: { $ref: '#/components/schemas/DateTime' }
+
+    Seo:
+      type: object
+      additionalProperties: false
+      required: [title, description, canonicalUrl, imageUrl, indexable]
+      properties:
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        canonicalUrl: { $ref: '#/components/schemas/Url' }
+        imageUrl: { oneOf: [{ $ref: '#/components/schemas/Url' }, { type: 'null' }] }
+        indexable: { type: boolean }
+
+    Project:
+      type: object
+      additionalProperties: false
+      required: [id, slug, title, url, description, category, tags, images, publishedAt, updatedAt, seo, details]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        slug: { $ref: '#/components/schemas/Slug' }
+        title: { type: string }
+        url: { $ref: '#/components/schemas/Url' }
+        description: { type: [string, 'null'], description: 'Простий текст; абзаци розділені порожнім рядком' }
+        category: { oneOf: [{ $ref: '#/components/schemas/Term' }, { type: 'null' }] }
+        tags: { type: array, items: { $ref: '#/components/schemas/Term' } }
+        images: { type: array, items: { $ref: '#/components/schemas/Image' }, description: У порядку галереї; перше — обкладинка }
+        publishedAt: { $ref: '#/components/schemas/DateTime' }
+        updatedAt: { $ref: '#/components/schemas/DateTime' }
+        seo: { $ref: '#/components/schemas/Seo' }
+        details: { $ref: '#/components/schemas/ArtworkDetails' }
+
+    ArtworkDetails:
+      type: object
+      additionalProperties: false
+      description: Каталожні дані роботи; будь-яке поле може бути null
+      required: [medium, heightCm, widthCm, depthCm, createdOn]
+      properties:
+        medium: { type: [string, 'null'], description: Техніка й матеріали мовою запиту }
+        heightCm: { type: [number, 'null'], exclusiveMinimum: 0, description: 'Висота, см' }
+        widthCm: { type: [number, 'null'], exclusiveMinimum: 0, description: 'Ширина, см' }
+        depthCm: { type: [number, 'null'], exclusiveMinimum: 0, description: 'Глибина, см' }
+        createdOn:
+          type: [string, 'null']
+          pattern: '^\d{4}(-\d{2}(-\d{2})?)?$'
+          description: Коли створено, з відомою точністю — "2024", "2024-03" або "2024-03-15"
+
+    Category:
+      type: object
+      additionalProperties: false
+      required: [slug, name, description, projectCount]
+      properties:
+        slug: { $ref: '#/components/schemas/Slug' }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        projectCount: { type: integer, minimum: 0 }
+
+    Tag:
+      type: object
+      additionalProperties: false
+      required: [slug, name, projectCount]
+      properties:
+        slug: { $ref: '#/components/schemas/Slug' }
+        name: { type: string }
+        projectCount: { type: integer, minimum: 0 }
+
+    Site:
+      type: object
+      additionalProperties: false
+      required: [artistName, tagline, intro, about, contacts, social, seoDescription, introHtml, aboutHtml]
+      properties:
+        artistName: { type: string }
+        tagline: { type: [string, 'null'] }
+        intro: { type: [string, 'null'], description: 'Простий текст; абзаци розділені порожнім рядком' }
+        about: { type: [string, 'null'], description: 'Простий текст; абзаци розділені порожнім рядком' }
+        introHtml: { type: [string, 'null'], description: 'Той самий текст як HTML: p, h2, h3, strong, em, s, ul, ol, li, blockquote, a, br, hr' }
+        aboutHtml: { type: [string, 'null'], description: 'Той самий текст як HTML (див. introHtml)' }
+        contacts:
+          type: object
+          additionalProperties: false
+          required: [email, phone, location]
+          properties:
+            email: { type: [string, 'null'] }
+            phone: { type: [string, 'null'] }
+            location: { type: [string, 'null'] }
+        social:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [network, url, label]
+            properties:
+              network:
+                type: string
+                description: 'Платформа; website — інший сайт. Список може розширюватися: невідоме значення показуйте як website'
+                enum: [instagram, facebook, pinterest, behance, dribbble, artstation, deviantart, tiktok, youtube, vimeo, x, threads, bluesky, mastodon, telegram, patreon, flickr, tumblr, substack, website]
+              url: { $ref: '#/components/schemas/Url' }
+              label: { type: string, description: 'Підпис посилання: власний, назва платформи або домен сайту' }
+        seoDescription: { type: [string, 'null'] }
+
+    ProjectList:
+      type: object
+      additionalProperties: false
+      required: [data, meta, links]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/ProjectSummary' } }
+        meta:
+          type: object
+          additionalProperties: false
+          required: [page, perPage, total, totalPages, locale, filters]
+          properties:
+            locale: { type: string, enum: [uk, en] }
+            page: { type: integer, minimum: 1 }
+            perPage: { type: integer, minimum: 1, maximum: 48 }
+            total: { type: integer, minimum: 0 }
+            totalPages: { type: integer, minimum: 1 }
+            filters:
+              type: object
+              additionalProperties: false
+              required: [category, tag]
+              properties:
+                category:
+                  oneOf:
+                    - type: object
+                      additionalProperties: false
+                      required: [slug, name, description]
+                      properties:
+                        slug: { $ref: '#/components/schemas/Slug' }
+                        name: { type: string }
+                        description: { type: [string, 'null'] }
+                    - { type: 'null' }
+                tag: { oneOf: [{ $ref: '#/components/schemas/Term' }, { type: 'null' }] }
+        links:
+          type: object
+          additionalProperties: false
+          required: [self, prev, next]
+          properties:
+            self: { $ref: '#/components/schemas/Url' }
+            prev: { oneOf: [{ $ref: '#/components/schemas/Url' }, { type: 'null' }] }
+            next: { oneOf: [{ $ref: '#/components/schemas/Url' }, { type: 'null' }] }
+
+    ProjectSummaryCollection:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/ProjectSummary' } }
+
+    ProjectEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/Project' }
+
+    CategoryCollection:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/Category' } }
+
+    TagCollection:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/Tag' } }
+
+    SiteEnvelope:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/Site' }
+
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details
+      additionalProperties: false
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        detail: { type: string }
+        violations:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }

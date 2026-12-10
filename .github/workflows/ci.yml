@@ -1,0 +1,230 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: Tests & static analysis
+    runs-on: ubuntu-latest
+
+    services:
+      database:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: app
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://app:app@127.0.0.1:5432/app?serverVersion=17&charset=utf8
+
+    defaults:
+      run:
+        working-directory: project
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_pgsql, zip, apcu, pcntl, exif, imagick
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('project/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Code style (PHP-CS-Fixer)
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+      - name: Static analysis (PHPStan)
+        run: |
+          bin/console cache:warmup --env=test
+          vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Lint container & mapping
+        run: |
+          bin/console lint:container
+          bin/console lint:twig templates packages/social-publishing-bundle/templates
+          bin/console lint:yaml config --parse-tags
+
+      - name: Prepare test database
+        run: |
+          bin/console --env=test doctrine:database:create --if-not-exists
+          bin/console --env=test doctrine:migrations:migrate --no-interaction --allow-no-migration
+          bin/console --env=test doctrine:schema:validate
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit
+
+      # Each package with its own dependencies from its composer.json (like a third-party project).
+      - name: Packages (standalone)
+        run: |
+          for p in translatable-text social-publishing-bundle instagram-bundle pinterest-bundle bulk-import-bundle; do
+            echo "::group::$p"
+            (cd "packages/$p" && composer install --no-interaction --no-progress --prefer-dist && vendor/bin/phpunit)
+            echo "::endgroup::"
+          done
+
+  shell:
+    name: Backup scripts (shellcheck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x -P devops/docker/backup/bin devops/docker/backup/bin/* devops/deploy/*.sh
+      - run: shellcheck -x -P devops/homelab devops/homelab/lib.sh devops/homelab/*.sh devops/homelab/*/*.sh
+
+  build:
+    name: Build & push images
+    needs: [quality, shell]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_prefix: ${{ steps.vars.outputs.image_prefix }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: vars
+        name: Image prefix (GHCR requires lowercase)
+        run: echo "image_prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push PHP image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: devops/docker/Dockerfile
+          target: php_prod
+          push: true
+          tags: |
+            ${{ steps.vars.outputs.image_prefix }}/php:${{ github.sha }}
+            ${{ steps.vars.outputs.image_prefix }}/php:latest
+          cache-from: type=gha,scope=php
+          cache-to: type=gha,scope=php,mode=max
+
+      - name: Build & push Caddy image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: devops/docker/Dockerfile
+          target: caddy_prod
+          push: true
+          tags: |
+            ${{ steps.vars.outputs.image_prefix }}/caddy:${{ github.sha }}
+            ${{ steps.vars.outputs.image_prefix }}/caddy:latest
+          cache-from: type=gha,scope=caddy
+          cache-to: type=gha,scope=caddy,mode=max
+
+      - name: Build & push backup image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: devops/docker/backup/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.vars.outputs.image_prefix }}/backup:${{ github.sha }}
+            ${{ steps.vars.outputs.image_prefix }}/backup:latest
+          cache-from: type=gha,scope=backup
+          cache-to: type=gha,scope=backup,mode=max
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    # Deploy is enabled when the repository variable DEPLOY_ENABLED=true is set
+    # (Settings → Secrets and variables → Actions → Variables).
+    # DEPLOY_MODE=self-hosted switches to the job below (server behind NAT, e.g. a Proxmox VM at home).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' && vars.DEPLOY_MODE != 'self-hosted'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload compose files & scripts
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/artman' }}
+        run: |
+          scp -i ~/.ssh/id_deploy devops/compose.yaml devops/compose.prod.yaml devops/deploy/deploy.sh devops/deploy/rollback.sh "$TARGET:$DEPLOY_PATH/"
+
+      - name: Deploy
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/artman' }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # The token is passed via stdin so it doesn't end up in shell history/process list on the server.
+          echo "$GHCR_TOKEN" | ssh -i ~/.ssh/id_deploy "$TARGET" \
+            "docker login ghcr.io -u '$GHCR_USER' --password-stdin \
+             && cd '$DEPLOY_PATH' && chmod +x deploy.sh rollback.sh && ./deploy.sh '${{ github.sha }}'"
+
+  # Deploy by a self-hosted runner on the server itself (devops/homelab/github/install-runner.sh):
+  # the server is behind NAT without inbound SSH, the runner only connects out to GitHub.
+  deploy-self-hosted:
+    name: Deploy (self-hosted runner)
+    needs: build
+    runs-on: [self-hosted, artman-prod]
+    environment: production
+    # Never from pull requests: a public repo must not run PR code on the home server.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' && vars.DEPLOY_MODE == 'self-hosted'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: devops
+
+      - name: Install compose files & scripts
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/artman' }}
+        run: |
+          install -m 644 devops/compose.yaml devops/compose.prod.yaml "$DEPLOY_PATH/"
+          install -m 755 devops/deploy/deploy.sh devops/deploy/rollback.sh "$DEPLOY_PATH/"
+
+      - name: Deploy
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/artman' }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          cd "$DEPLOY_PATH" && ./deploy.sh '${{ github.sha }}'

@@ -1,0 +1,17 @@
+{# categories: list<CategoryView>; current: slug of the active category or null. MD3 filter chips on native links. #}
+{% if categories is not empty %}
+    <nav class="chips" aria-label="{{ 'portfolio.categories'|trans }}">
+        <a class="chip has-ripple has-ring" href="{{ path('portfolio') }}" {% if current is null %}aria-current="page"{% endif %}>
+            {% include 'web/_icon.html.twig' with {name: 'check', class: 'chip-check'} only %}
+            {{ 'portfolio.all_works'|trans }}
+            {% include 'web/_md_state.html.twig' %}
+        </a>
+        {% for category in categories %}
+            <a class="chip has-ripple has-ring" href="{{ path('portfolio_category', {slug: category.slug}) }}" {% if current == category.slug %}aria-current="page"{% endif %}>
+                {% include 'web/_icon.html.twig' with {name: 'check', class: 'chip-check'} only %}
+                {{ category.name }} <span class="chip-count" aria-label="{{ 'portfolio.works_count'|trans({count: category.projectCount}) }}">{{ category.projectCount }}</span>
+                {% include 'web/_md_state.html.twig' %}
+            </a>
+        {% endfor %}
+    </nav>
+{% endif %}

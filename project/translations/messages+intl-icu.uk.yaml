@@ -1,0 +1,70 @@
+site:
+    breadcrumbs: Навігаційний ланцюжок
+    skip_to_content: Перейти до вмісту
+    main_menu: Головне меню
+    language: Мова
+    switch_language: English version
+    theme_toggle: Світла / темна тема
+    theme_dark: Увімкнути темну тему
+    theme_light: Увімкнути світлу тему
+nav:
+    portfolio: Портфоліо
+    about: Про мене
+    contacts: Контакти
+home:
+    view_portfolio: Дивитися портфоліо
+    about_me: Про мене
+    featured: Вибрані роботи
+    directions: Напрями
+    follow: Слідкуйте за новими роботами
+portfolio:
+    title: Портфоліо
+    all_works: Усі роботи
+    categories: Категорії
+    tag_title: Роботи з тегом «{tag}»
+    page_suffix: ' — сторінка {page}'
+    category_description: '{category}: роботи {artist}.'
+    tag_description: Роботи {artist} з тегом «{tag}».
+    empty: Тут поки немає опублікованих робіт.
+    works_count: '{count, plural, one {# робота} few {# роботи} many {# робіт} other {# роботи}}'
+pagination:
+    label: Сторінки
+    previous: Попередня
+    next: Наступна
+    status: Сторінка {page} з {pages}
+project:
+    medium: Техніка
+    size: Розмір (в × ш)
+    size_3d: Розмір (в × ш × г)
+    cm: см
+    photo_alt: '{title} — фото {number}'
+    tags: Теги
+    all_works: Усі роботи
+    photo_viewer: Перегляд фото
+    close: Закрити
+    photos: Фото роботи
+    photo_position: 'Фото {number} з {count}'
+    previous_photo: Попереднє фото
+    next_photo: Наступне фото
+about:
+    title: Про мене
+    contact_me: Зв'язатися
+contacts:
+    title: Контакти
+    lead: Пишіть щодо замовлень, співпраці чи виставок.
+    description: 'Як зв''язатися з {artist}: замовлення, співпраця, виставки.'
+    email: Email
+    phone: Телефон
+    location: Місто
+    social: Соцмережі
+    empty: Контактні дані ще не додані.
+error:
+    not_found_title: Сторінку не знайдено
+    not_found_text: Можливо, роботу перенесли або посилання застаріло. Спробуйте почати з портфоліо.
+    to_portfolio: До портфоліо
+    to_home: На головну
+    browse_categories: Або оберіть напрям
+    latest_works: Останні роботи
+    server_title: Щось пішло не так
+    server_text: Ми вже знаємо про проблему. Спробуйте оновити сторінку за кілька хвилин.
+    code: Код помилки {code}

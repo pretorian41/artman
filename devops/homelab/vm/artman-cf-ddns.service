@@ -1,0 +1,14 @@
+[Unit]
+Description=Cloudflare DDNS for the artman site
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/artman-cf-ddns
+# Hardening: the script only needs the network and its state directory.
+StateDirectory=artman-ddns
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true

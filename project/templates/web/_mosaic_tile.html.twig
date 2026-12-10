@@ -1,0 +1,21 @@
+{# project: ProjectCard; eager: tiles above the fold load immediately. Natural-ratio cover with a caption overlay. #}
+<article class="mosaic-item{% if project.isFeatured %} mosaic-item--featured{% endif %}">
+    <a class="mosaic-link has-ripple has-ring" href="{{ path('project_show', {slug: project.slug}) }}">
+        {% if project.cover %}
+            <img src="{{ project.cover.thumbnailUrl }}"
+                 srcset="{{ project.cover.srcset }}"
+                 sizes="(min-width: 1100px) 280px, (min-width: 700px) 31vw, 46vw"
+                 width="{{ project.cover.thumbnailWidth }}" height="{{ project.cover.thumbnailHeight }}"
+                 alt="{{ project.cover.alt }}"
+                 loading="{{ eager|default(false) ? 'eager' : 'lazy' }}" decoding="async">
+        {% endif %}
+        <div class="mosaic-caption">
+            <h3 class="mosaic-title">{{ project.title }}</h3>
+            {% if project.category %}<p class="mosaic-meta">{{ project.category.name }}</p>{% endif %}
+        </div>
+        {% if project.isFeatured %}
+            <span class="mosaic-badge" title="{{ 'home.featured'|trans }}">{% include 'web/_icon.html.twig' with {name: 'star'} only %}</span>
+        {% endif %}
+        {% include 'web/_md_state.html.twig' %}
+    </a>
+</article>

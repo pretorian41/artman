@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Restore from backup (run manually, see docs/operations.md).
+#   restore list                       — list snapshots
+#   restore db [snapshot-id|latest]    — OVERWRITE the live DB with the dump
+#   restore media [snapshot-id|latest] — restore photo files to /var/storage/media-rw
+#                                        (media volume, mounted read-write for restore only)
+# shellcheck source=backup-lib
+source /usr/local/bin/backup-lib
+
+cmd="${1:-list}"
+snapshot="${2:-latest}"
+
+case "$cmd" in
+    list)
+        restic snapshots --host artman
+        ;;
+    db)
+        work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+        path="$(restic ls --json "$snapshot" --tag db --host artman | grep -o '"path":"[^"]*db.dump"' | head -1 | cut -d'"' -f4)"
+        restic dump --tag db --host artman "$snapshot" "$path" > "$work/db.dump"
+        pg_restore --list "$work/db.dump" >/dev/null
+        log "Restoring ${PGDATABASE} from snapshot ${snapshot} (existing objects will be dropped)"
+        pg_restore --no-owner --clean --if-exists --exit-on-error --single-transaction --dbname="$PGDATABASE" "$work/db.dump"
+        log "Database restored"
+        ;;
+    media)
+        target=/var/storage/media-rw
+        [ -d "$target" ] || { echo "Mount the media volume read-write at ${target} (see docs/operations.md)" >&2; exit 2; }
+        work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+        log "Restoring media from snapshot ${snapshot}"
+        restic restore "$snapshot" --tag media --host artman --target "$work"
+        # Existing files with the same names are overwritten; newer ones (after backup) are kept.
+        cp -a "$work${MEDIA_DIR}/." "$target/"
+        log "Media restored into the media volume"
+        ;;
+    *)
+        echo "Usage: restore list | db [snapshot] | media [snapshot]" >&2
+        exit 2
+        ;;
+esac

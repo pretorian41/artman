@@ -1,0 +1,113 @@
+{#-
+    Child templates output SEO block values (title, description, canonical) via {{ }},
+    so block() returns already-escaped HTML. Here they are collected into *_html variables and output
+    via |raw; everything taken from site settings is escaped explicitly (|e) exactly once.
+-#}
+{%- set site = site() -%}
+{%- set locale = current_locale() -%}
+{%- set alternates = alternate_urls() -%}
+{%- set title_html = block('title') is defined ? block('title')|trim : '' -%}
+{%- set full_title_html = title_html
+    ? title_html ~ ' — ' ~ site.artistName|e
+    : site.artistName|e ~ (site.tagline ? ' — ' ~ site.tagline|e : '') -%}
+{%- set description_html = (block('description') is defined ? block('description')|trim : '')
+    ?: (site.defaultSeoDescription ? site.defaultSeoDescription|e : '') -%}
+{%- set canonical_html = block('canonical') is defined
+    ? block('canonical')|trim
+    : alternates[locale.value]|e -%}
+{%- set indexable = block('robots') is not defined or block('robots')|trim is empty -%}
+{%- set og_image_html = block('og_image') is defined ? block('og_image')|trim : '' -%}
+{%- set default_image = og_image_html ? null : default_og_image() -%}
+<!DOCTYPE html>
+<html lang="{{ locale.value }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ full_title_html|raw }}</title>
+    {% if description_html %}<meta name="description" content="{{ description_html|raw }}">{% endif %}
+    <link rel="canonical" href="{{ canonical_html|raw }}">
+    {% block robots %}{% endblock %}
+    {% if indexable %}
+        {% for code, href in alternates %}
+            <link rel="alternate" hreflang="{{ code }}" href="{{ href }}">
+        {% endfor %}
+        <link rel="alternate" hreflang="x-default" href="{{ alternates|first }}">
+    {% endif %}
+
+    <meta property="og:site_name" content="{{ site.artistName }}">
+    <meta property="og:locale" content="{{ locale.ogLocale }}">
+    <meta property="og:locale:alternate" content="{{ locale.other.ogLocale }}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{{ (title_html ?: full_title_html)|raw }}">
+    {% if description_html %}<meta property="og:description" content="{{ description_html|raw }}">{% endif %}
+    <meta property="og:url" content="{{ canonical_html|raw }}">
+    {% if og_image_html %}
+        {{ og_image_html|raw }}
+    {% elseif default_image %}
+        {# Pages without their own image: the cover of a featured work (see default_og_image()). #}
+        <meta property="og:image" content="{{ default_image.url }}">
+        <meta property="og:image:width" content="{{ default_image.width }}">
+        <meta property="og:image:height" content="{{ default_image.height }}">
+        <meta property="og:image:alt" content="{{ default_image.alt }}">
+    {% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" href="{{ asset('images/favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('images/favicon-32.png') }}" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ path('webmanifest') }}">
+    {# Theme chosen with the switcher (theme_controller.js): applied before first paint to avoid a flash. #}
+    <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+    <meta name="theme-color" content="#fff8f6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a110f" media="(prefers-color-scheme: dark)">
+    {# Pagination links, LCP image preload and other per-page <head> extras. #}
+    {% block head_extra %}{% endblock %}
+    {% block structured_data %}{% endblock %}
+    {# Pages with a trail set `crumbs` ([name, absolute URL] pairs) and show it via web/_breadcrumbs.html.twig;
+       the BreadcrumbList for search engines is always emitted from the same list here. #}
+    {% if crumbs is defined %}{{ json_ld(ld_breadcrumbs(crumbs)) }}{% endif %}
+    {% block javascripts %}{{ importmap('app') }}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main">{{ 'site.skip_to_content'|trans }}</a>
+
+    <header class="site-header">
+        <div class="container site-header-inner">
+            <a class="site-logo" href="{{ path('home') }}">{{ site.artistName }}</a>
+            {% set route = app.request.attributes.get('_route') %}
+            <nav class="site-nav" aria-label="{{ 'site.main_menu'|trans }}">
+                {% set nav = [
+                    ['portfolio', 'nav.portfolio', route starts with 'portfolio' or route == 'project_show'],
+                    ['about', 'nav.about', route == 'about'],
+                    ['contacts', 'nav.contacts', route == 'contacts'],
+                ] %}
+                {% for item in nav %}
+                    <a class="nav-item has-ripple has-ring" href="{{ path(item[0]) }}" {% if item[2] %}aria-current="page"{% endif %}>{{ item[1]|trans }}{% include 'web/_md_state.html.twig' %}</a>
+                {% endfor %}
+            </nav>
+            <div class="site-actions">
+                {% set other = locale.other %}
+                <a class="lang-switch has-ripple has-ring" href="{{ alternates[other.value] }}" hreflang="{{ other.value }}" lang="{{ other.value }}"
+                   title="{{ 'site.switch_language'|trans }}" aria-label="{{ 'site.switch_language'|trans }}">{{ other.label }}{% include 'web/_md_state.html.twig' %}</a>
+                <md-icon-button class="theme-toggle" toggle data-controller="theme" data-action="change->theme#toggle"
+                                aria-label="{{ 'site.theme_dark'|trans }}" aria-label-selected="{{ 'site.theme_light'|trans }}"
+                                title="{{ 'site.theme_toggle'|trans }}">
+                    <md-icon>{% include 'web/_icon.html.twig' with {name: 'dark_mode'} only %}</md-icon>
+                    <md-icon slot="selected">{% include 'web/_icon.html.twig' with {name: 'light_mode'} only %}</md-icon>
+                </md-icon-button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="site-main">
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container site-footer-inner">
+            <p>© {{ 'now'|date('Y') }} {{ site.artistName }}</p>
+            {% include 'web/_social_links.html.twig' %}
+        </div>
+    </footer>
+</body>
+</html>

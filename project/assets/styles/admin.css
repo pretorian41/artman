@@ -1,0 +1,349 @@
+/* Styles for custom admin pages. They use EasyAdmin CSS variables, so they also work in the dark theme. */
+
+.ya-cover {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gray-100, #f3f4f6);
+    color: var(--text-muted, #6b7280);
+}
+
+.ya-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.ya-stat {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.ya-stat-value {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.ya-stat-label {
+    color: var(--text-muted, #6b7280);
+}
+
+/* ---- Gallery manager ("Photos" tab of the project edit page) ------------ */
+
+.ya-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 24px 16px;
+    border: 2px dashed var(--border-color, #d1d5db);
+    border-radius: 12px;
+    text-align: center;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.ya-dropzone.is-dragover {
+    border-color: var(--color-primary, #4f46e5);
+    background: color-mix(in srgb, var(--color-primary, #4f46e5) 6%, transparent);
+}
+
+.ya-dropzone-icon {
+    font-size: 2rem;
+    color: var(--text-muted, #6b7280);
+}
+
+.ya-dropzone-text {
+    margin: 0;
+    font-weight: 500;
+}
+
+.ya-dropzone .form-text {
+    margin: 0;
+}
+
+.ya-uploads {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 520px;
+    display: grid;
+    gap: 6px;
+}
+
+.ya-uploads:empty {
+    display: none;
+}
+
+.ya-upload-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.8125rem;
+    text-align: left;
+}
+
+.ya-upload-item span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ya-upload-item progress {
+    width: 140px;
+}
+
+.ya-upload-item.is-error {
+    color: var(--color-danger, #dc2626);
+}
+
+.ya-upload-item.is-error span {
+    white-space: normal;
+}
+
+.ya-gallery-empty {
+    color: var(--text-muted, #6b7280);
+}
+
+.ya-hint {
+    color: var(--text-muted, #6b7280);
+}
+
+.ya-reorder-status {
+    margin-left: 8px;
+    font-weight: 500;
+}
+
+.ya-reorder-status.is-error {
+    color: var(--color-danger, #dc2626);
+}
+
+.ya-gallery {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.ya-gallery-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 8px;
+    background: var(--body-bg, #fff);
+}
+
+.ya-gallery-item.sortable-ghost {
+    opacity: 0.4;
+}
+
+.ya-gallery-media {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--gray-100, #f3f4f6);
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ya-gallery-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ya-gallery-pending {
+    color: var(--text-muted, #6b7280);
+    font-size: 0.875rem;
+}
+
+/* Every item carries the badge; only the first one (the cover) shows it, whatever the current order. */
+.ya-cover-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    display: none;
+}
+
+.ya-gallery-item:first-child .ya-cover-badge {
+    display: inline-block;
+}
+
+.ya-gallery-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8125rem;
+    color: var(--text-muted, #6b7280);
+}
+
+.ya-filename {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ya-alt-inputs {
+    display: grid;
+    gap: 4px;
+}
+
+.ya-gallery-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.ya-gallery-delete {
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: auto;
+}
+
+.ya-item-status {
+    font-size: 0.8125rem;
+    color: var(--color-success, #16a34a);
+}
+
+.ya-item-status.is-error {
+    color: var(--color-danger, #dc2626);
+}
+
+/* ---- Social media ------------------------------------------------------ */
+
+.ya-social-accounts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.ya-social-card {
+    padding: 16px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 8px;
+}
+
+.ya-social-title,
+.ya-section-title {
+    font-size: 1.25rem;
+    margin-bottom: 12px;
+}
+
+.ya-social-meta {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 16px;
+}
+
+.ya-social-meta dd {
+    margin: 0;
+}
+
+.ya-social-actions {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.ya-multiline {
+    white-space: pre-line;
+}
+
+.ya-payload dt {
+    font-weight: 600;
+}
+
+.ya-payload dd {
+    margin: 0 0 8px;
+}
+
+.ya-stat.is-alert {
+    border-color: var(--color-danger, #dc2626);
+    color: var(--color-danger, #dc2626);
+}
+
+/* ---- Drafts by year ------------------------------------------------------ */
+
+.ya-years {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.ya-year {
+    padding: 4px 12px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+.ya-year.is-active {
+    background: var(--color-primary, #2563eb);
+    border-color: var(--color-primary, #2563eb);
+    color: #fff;
+}
+
+.ya-year-count {
+    opacity: .7;
+    font-size: .85em;
+}
+
+.ya-drafts {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.ya-draft {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ya-draft-link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+}
+
+.ya-draft-media img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.ya-pagination {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}

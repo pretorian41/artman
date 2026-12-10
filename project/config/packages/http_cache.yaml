@@ -1,0 +1,5 @@
+# Symfony HttpCache (reverse proxy in PHP) for public pages in prod.
+# Only responses with Cache-Control: public are cached (see App\Presentation\Http\Web\PublicCache).
+when@prod:
+    framework:
+        http_cache: true

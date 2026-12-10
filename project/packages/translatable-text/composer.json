@@ -1,0 +1,27 @@
+{
+    "name": "artman/translatable-text",
+    "description": "A text shown to people as a translation key + parameters: translated at display time, stored as JSON",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "symfony/translation-contracts": "^3.6"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.5",
+        "symfony/translation": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Artman\\TranslatableText\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Artman\\TranslatableText\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

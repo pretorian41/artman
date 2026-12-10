@@ -1,0 +1,48 @@
+{
+    "name": "artman/bulk-import-bundle",
+    "description": "Symfony bundle: bulk photo import into drafts through a JSON-RPC 2.0 gateway and a Messenger queue, with duplicate detection and work date recognition (request, EXIF, path)",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "ext-exif": "*",
+        "doctrine/dbal": "^4.4",
+        "doctrine/doctrine-bundle": "^3.2",
+        "doctrine/orm": "^3.6",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.1",
+        "symfony/doctrine-bridge": "^8.1",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/messenger": "^8.1",
+        "symfony/translation-contracts": "^3.6",
+        "symfony/uid": "^8.1",
+        "symfony/validator": "^8.1",
+        "artman/translatable-text": "^1.0"
+    },
+    "require-dev": {
+        "ext-imagick": "*",
+        "phpunit/phpunit": "^12.5",
+        "symfony/translation": "^8.1",
+        "symfony/yaml": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Artman\\BulkImport\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Artman\\BulkImport\\Tests\\": "tests/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../translatable-text",
+            "options": {"versions": {"artman/translatable-text": "1.0.0"}}
+        }
+    ],
+    "config": {
+        "sort-packages": true
+    }
+}

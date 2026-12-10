@@ -1,0 +1,7 @@
+{% if site().socialLinks is not empty %}
+    <ul class="social-links">
+        {% for link in site().socialLinks %}
+            <li><a class="button button--text has-ripple has-ring social-link social-link--{{ link.platform }}" href="{{ link.url }}" target="_blank" rel="noopener me">{{ social_icon(link) }}{{ link.label }}{% include 'web/_md_state.html.twig' %}</a></li>
+        {% endfor %}
+    </ul>
+{% endif %}

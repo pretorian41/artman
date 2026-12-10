@@ -1,0 +1,23 @@
+# Domain instagram: Instagram integration. ICU MessageFormat.
+content:
+    no_images: No photos with an aspect ratio between 4:5 and 1.91:1, and Instagram accepts no others.
+    too_many_images: An Instagram carousel holds at most {max} photos.
+    bad_ratio: '"{file}" ({width}×{height}): Instagram accepts aspect ratios from 4:5 to 1.91:1. Crop the photo and upload it again.'
+    too_many_hashtags: Instagram allows at most {max} hashtags (now {count}).
+    caption_too_long: The caption with hashtags is limited to {max} characters.
+api:
+    no_post_id: Instagram did not return the ID of the published post. Check the account before retrying.
+    no_container_id: Instagram did not return a media container ID.
+    processing_error: Instagram could not process the photo (status ERROR). Check the format and aspect ratio.
+    container_expired: The Instagram media container has expired.
+    still_processing: Instagram is still processing the photo; we will retry later.
+    already_published: Instagram reports this post as already published. Check the account, since publishing again would create a duplicate.
+form:
+    images: Photos
+    images_help: Nothing selected means all suitable photos in gallery order (up to {max}). 1 photo makes a regular post, 2–{max} a carousel.
+    ratio_unsupported: not suitable for Instagram
+    cover: Cover
+    cover_first: first selected photo
+    caption: Caption
+    hashtags: Hashtags
+    hashtags_help: Empty means the tags of the work. Up to {max} hashtags; the caption with hashtags is limited to {chars} characters.

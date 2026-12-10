@@ -1,0 +1,27 @@
+content_pages:
+    field:
+        title: Title
+        lead: Lead
+        lead_help: A short text under the title, 1–2 sentences.
+        body: Text
+        seo_title: SEO title
+        seo_title_help: For the browser tab and search engines. Empty — the page title is used.
+        seo_description: SEO description
+        seo_description_help: 150–160 characters for search engines. Empty — the start of the text is used.
+    editor:
+        toolbar: Text formatting
+        bold: Bold
+        italic: Italic
+        strike: Strikethrough
+        h2: Heading
+        h3: Subheading
+        paragraph: Normal text
+        bulletList: Bulleted list
+        orderedList: Numbered list
+        blockquote: Quote
+        hr: Divider
+        link: Link
+        unlink: Remove link
+        undo: Undo
+        redo: Redo
+        link_prompt: 'Link address (empty — remove the link):'

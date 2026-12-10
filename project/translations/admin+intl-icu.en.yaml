@@ -1,0 +1,333 @@
+# Admin panel (EasyAdmin), console commands. ICU MessageFormat.
+menu:
+    dashboard: Overview
+    content: Content
+    projects: Works
+    drafts: Drafts by year
+    imports: Photo import
+    images: Photos
+    categories: Categories
+    tags: Tags
+    social: Social media
+    publications: Publications
+    accounts: Accounts
+    site: Website
+    profile: Profile
+    home_page: Home page
+    about_page: About me
+    contacts_page: Contacts
+    social_links: Social links
+    open_site: Open website
+login:
+    title: Yana Art — administration
+    email: Email
+    password: Password
+    sign_in: Sign in
+dashboard:
+    page_title: Overview
+    overview: Overview
+    projects:
+        published: Published
+        draft: Drafts
+        archived: Archive
+    unprocessed_images: Photos being processed
+    publications_title: Social media publications
+    publications:
+        scheduled: Scheduled
+        pending: Queued
+        published: Published
+        failed: Failed
+    new_project: New work
+common:
+    slug: Slug
+    slug_help: Leave empty to generate it from the name.
+    en_fallback_help: If empty, the English version of the site shows the Ukrainian text.
+    tab_english: English
+    seo_description_help: Up to 160 characters works best for search engines.
+    tab_main: General
+    tab_seo: SEO
+    seo_title: SEO title
+    seo_description: SEO description
+    seo_title_en: SEO title (English)
+    seo_description_en: SEO description (English)
+    seo_title_listing_help: If empty, the name is used (plus the page number for pagination).
+    seo_description_listing_help: If empty, the beginning of the description or a generated text is used. Up to 160 characters.
+    created_at: Created
+    updated_at: Updated
+    edit_project: Edit work
+category:
+    singular: Category
+    plural: Categories
+    name: Name
+    description: Description
+    name_en: Name (English)
+    description_en: Description (English)
+    description_help: Shown above the works on the category page, useful text for visitors and search engines.
+    position: Order
+    is_active: Active
+tag:
+    singular: Tag
+    plural: Tags
+    index_help: New tags are also created automatically when you type them in the work form.
+    name: Name
+    name_en: Name (English)
+    description: Description
+    description_en: Description (English)
+    description_help: Shown above the works on the tag page. Without a description the tag page is not indexed by search engines (noindex) and is left out of the sitemap.
+project:
+    medium: Medium
+    medium_help: 'As on an exhibition label: “Acrylic on canvas”, “Watercolour on paper”, “Digital illustration”.'
+    medium_en: Medium (English)
+    medium_en_help: '“Acrylic on canvas”, “Watercolour on paper”, “Digital illustration”. The Ukrainian text is not used on the English page.'
+    height_cm: Height, cm
+    width_cm: Width, cm
+    depth_cm: Depth, cm
+    singular: Work
+    plural: Works
+    cover: Cover
+    tab:
+        main: General
+        photos: Photos
+        seo: SEO
+        social: Social media
+    title: Title
+    slug_help: Part of the work page URL. Leave empty to generate it from the title.
+    category: Category
+    tags: Tags
+    tags_help: Comma-separated. New tags are created automatically.
+    tags_placeholder: Acrylic, Handmade, Ukraine
+    description: Description
+    status: Status
+    status_value:
+        draft: Draft
+        published: Published
+        archived: Archived
+    visibility: Visibility
+    visibility_value:
+        public: Public
+        private: Private (admin only)
+        social_only: Social media only
+    visibility_help: Changing visibility does not remove posts already published to social media.
+    is_featured: Featured
+    work_date: Work date
+    work_date_help: When the work was made (not the publication date). Recognized on import; once edited by hand it becomes exact.
+    work_date_none: no date
+    work_date_source:
+        request: from the import
+        exif: from photo EXIF
+        path: from the file name
+        manual: by hand
+    title_en: Title (English)
+    description_en: Description (English)
+    seo_title_en: SEO title (English)
+    seo_description_en: SEO description (English)
+    seo_title: SEO title
+    seo_title_help: If empty, the title is used.
+    seo_description: SEO description
+    published_at: Published
+    action:
+        gallery: Photos
+        publish: Publish
+        archive: Archive
+        draft: Move to drafts
+    flash:
+        published: The work has been published.
+        archived: The work has been archived.
+        drafted: The work has been moved to drafts.
+        social_queued: 'Social media: new publications {created}, updates {updated}. They run in the background.'
+        social_outdated: 'Social media: {count, plural, one {# post stays} other {# posts stay}} in the old version on the platform (the platform does not allow editing).'
+        social_cancelled: 'Social media: scheduled publications cancelled: {count}.'
+        social_error: '{platform}: the publication was not updated: {error}'
+gallery:
+    drop_hint: Drag photos here or choose files
+    choose_files: Choose files
+    uploading: 'Uploading “{file}”…'
+    too_large: 'The file is larger than {max_mb} MB.'
+    request_error: 'Error: {error}'
+    alt_saved_short: Saved ✓
+    upload_help: JPEG, PNG or WebP, up to {max_mb} MB each. Optimised versions and thumbnails are generated in the background.
+    empty: This work has no photos yet. At least one is required to publish it.
+    reorder:
+        hint: Drag the cards to change the order. The first photo is the cover of the work.
+        saving: Saving…
+        saved: Order saved ✓
+        error: 'Could not save the order: {error}'
+    drag_hint: Drag to change the order
+    cover: Cover
+    alt_uk_placeholder: Alt text (UA)
+    alt_uk_label: Ukrainian alt text for {file}
+    alt_en_placeholder: Alt text (EN)
+    alt_en_label: English alt text for {file}
+    delete_confirm: Delete this photo? This cannot be undone.
+    delete: Delete
+    flash:
+        file_error: '“{file}”: {error}'
+        uploaded: '{count, plural, one {# photo uploaded} other {# photos uploaded}}. Thumbnails will appear once processing is done.'
+        no_files: Choose at least one file.
+        alt_saved: Alt text saved.
+        deleted: Photo deleted.
+image:
+    singular: Photo
+    plural: Photos
+    thumbnail: Photo
+    project: Work
+    alt_text: Alt text
+    alt_text_help: Image description for search engines and visually impaired people.
+    alt_text_en: Alt text (English)
+    file: File
+    position: Position
+    dimensions: Size
+    dimensions_value: '{width}×{height}, {size_mb, number} MB'
+    created_at: Uploaded
+    action:
+        gallery: Work gallery
+    processing: Processing
+    none: No photo
+settings:
+    singular: Profile
+    plural: Profile
+    page_title: Profile
+    fieldset:
+        artist: Artist
+        seo: SEO
+    artist_name: Name / site title
+    tagline: Tagline
+    tagline_help: E.g. “Painting, illustration and design”.
+    contact_email: Email
+    contact_phone: Phone
+    location: City
+    english_help: Empty fields are replaced with the Ukrainian ones on the English version of the site.
+    artist_name_en: Name (English)
+    artist_name_en_help: E.g. “Yana Kovalchuk”.
+    tagline_en: Tagline (English)
+    location_en: City (English)
+    default_seo_description_en: Site description for search engines (English)
+    default_seo_description: Site description for search engines
+    default_seo_description_help: Used on pages without their own description. Up to 160 characters.
+social_account:
+    singular: Social media account
+    plural: Social media
+    platform: Platform
+    username: Account
+    token_expires_at: Token valid until
+    token_never_expires: no expiry
+    connected_at: Connected
+    page_title: Social media
+    content_title: Connected social media
+    intro: Publishing works only with professional accounts (Instagram Business/Creator, Pinterest Business) via the official APIs. Tokens are stored encrypted and refreshed automatically.
+    not_configured: 'Not configured: set {variables} in the server environment.'
+    not_connected: Not connected.
+    connect: Connect
+    reconnect: Reconnect
+    disconnect: Disconnect
+    disconnect_confirm: Disconnect {platform}? The tokens will be deleted.
+    redirect_uri: 'Redirect URI for the developer console:'
+    no_authorization_code: no authorization code
+    flash:
+        not_configured: '{platform} is not configured: set {variables} in the server environment.'
+        state_mismatch: The connection session was not found or has expired. Please try again.
+        access_denied: '{platform}: access was not granted ({reason}).'
+        connected: '{platform} connected: @{username}.'
+        disconnected: '{platform} disconnected. Scheduled publications to this platform will fail until the account is connected again.'
+publication:
+    singular: Publication
+    plural: Publications
+    project: Work
+    platform: Platform
+    status: Status
+    status_value:
+        pending: Queued
+        scheduled: Scheduled
+        processing: Publishing
+        published: Published
+        failed: Failed
+        cancelled: Cancelled
+    scheduled_at: Scheduled for
+    published_at: Published
+    retry_count: Retries
+    error: Error
+    external_url: Post
+    external_id: External ID
+    content: Content
+    outdated: Outdated
+    outdated_help: The work changed after publishing, and the platform does not allow editing the post, so the platform shows the old version.
+    image_count: Photos
+    action:
+        retry: Retry
+        cancel: Cancel
+    flash:
+        retried: The publication has been queued again.
+        cancelled: The publication has been cancelled.
+console:
+    admin_create:
+        password_required: Set the password in the ADMIN_PASSWORD variable or run the command interactively.
+        password: Password
+        password_repeat: Repeat the password
+        password_mismatch: The passwords do not match.
+        created: Administrator {email} created.
+        updated: Password for {email} updated.
+drafts:
+    page_title: Drafts by year
+    intro: Unpublished works by the year they were made (the date is recognized on import or set in the work form). Check the title, description and photos, then publish.
+    empty: No drafts.
+    years: Years
+    no_date: No date
+    photos: '{count, plural, one {# photo} other {# photos}}'
+    pagination: Pages
+    previous: ← Previous
+    next: Next →
+    page_status: 'Page {page} of {pages}'
+work_import:
+    singular: Import
+    plural: Photo import
+    created_at: Received
+    finished_at: Finished
+    status: Status
+    status_value:
+        queued: Queued
+        processing: Processing
+        done: Draft created
+        duplicate: Duplicate
+        failed: Failed
+    title: Work
+    photos: Photos
+    project: Draft
+    error: Error
+    external_id: External ID
+    description: Description
+    tags: Tags
+    requested_date: Date in the request
+    skipped: Skipped photos (already in the portfolio)
+site_contacts:
+    singular: Contacts
+    page_title: Contacts
+    fieldset:
+        details: Contact details
+        page: The "Contacts" page
+    details_help: Shown on the contacts page and in the markup for search engines.
+    page_help: Title, lead and extra text of the page. Empty fields — the site's default texts.
+content_page:
+    singular: Page
+    about:
+        page_title: About me
+        title_help: Empty — "About me".
+    home:
+        page_title: Home page
+    contacts:
+        page_title: Contacts
+social_link:
+    singular: Link
+    plural: Social links
+    index_help: Profiles on social networks and other sites — in the site footer, on the Contacts page and in the search engine markup (sameAs). Reorder with the arrows.
+    url: Link
+    url_help: The full profile address, e.g. https://www.instagram.com/yana.art
+    platform: Platform
+    platform_auto: Detect automatically
+    platform_help: Usually detected from the link. Choose manually for Mastodon or to show another icon.
+    platform_website: Other website
+    label: Label
+    label_help: Empty — the platform name (for a website — its domain).
+    visible: Visible
+    action:
+        up: Up
+        down: Down

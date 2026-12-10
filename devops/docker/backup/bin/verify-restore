@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Restore check: latest dump → temporary DB on the same PostgreSQL server,
+# row counts compared with the live DB, spot check of photo files from the snapshot.
+# The live DB is not modified.
+# shellcheck source=backup-lib
+source /usr/local/bin/backup-lib
+trap 'on_error $LINENO; cleanup' ERR
+
+check_db="restore_check_$(date +%Y%m%d%H%M%S)"
+work="$(mktemp -d)"
+cleanup() {
+    dropdb --if-exists "$check_db" 2>/dev/null || true
+    rm -rf "$work"
+}
+trap cleanup EXIT
+
+log "Restoring latest database snapshot into ${check_db}"
+snapshot_path="$(restic ls --json latest --tag db --host artman | grep -o '"path":"[^"]*db.dump"' | head -1 | cut -d'"' -f4)"
+[ -n "$snapshot_path" ] || { log "No database snapshot found"; false; }
+restic dump --tag db --host artman latest "$snapshot_path" > "$work/db.dump"
+
+createdb "$check_db"
+pg_restore --no-owner --exit-on-error --dbname="$check_db" "$work/db.dump"
+
+# Rows created after the backup may exist in the live DB, so the restored DB can't have MORE rows,
+# and an empty project table while the live one isn't empty indicates a corrupt dump.
+for table in project project_image category tag publication social_account admin_user doctrine_migration_versions; do
+    restored="$(psql -d "$check_db" -tAc "SELECT count(*) FROM ${table}")"
+    live="$(psql -tAc "SELECT count(*) FROM ${table}")"
+    log "${table}: restored=${restored} live=${live}"
+    if [ "$restored" -gt "$live" ] || { [ "$restored" -eq 0 ] && [ "$live" -gt 0 ] && [ "$table" != "publication" ] && [ "$table" != "social_account" ]; }; then
+        log "Mismatch in ${table}"
+        false
+    fi
+done
+
+log "Restoring a sample of media files"
+restic restore latest --tag media --host artman --target "$work/media" --include "${MEDIA_DIR}/optimized" >/dev/null
+restored_files="$(find "$work/media" -type f | wc -l)"
+log "Restored optimized images: ${restored_files}"
+if [ "$(psql -tAc "SELECT count(*) FROM project_image WHERE optimized_path IS NOT NULL")" -gt 0 ] && [ "$restored_files" -eq 0 ]; then
+    log "No media files restored"
+    false
+fi
+
+log "Restore verification passed"
+ping_heartbeat

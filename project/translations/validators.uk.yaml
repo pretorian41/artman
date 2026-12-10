@@ -1,0 +1,10 @@
+# Validation constraint messages. Symfony format (not ICU): {{ limit }}.
+slug:
+    invalid: 'Slug: лише латиниця, цифри та дефіси.'
+api:
+    category:
+        invalid: Некоректний slug категорії.
+    tag:
+        invalid: Некоректний slug тегу.
+    locale:
+        invalid: 'Підтримувані мови: uk, en.'

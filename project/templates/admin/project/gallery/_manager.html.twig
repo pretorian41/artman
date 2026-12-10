@@ -1,0 +1,51 @@
+{#
+    Photo manager of a project: drop zone / file picker, drag-and-drop ordering, alt texts, deletion.
+    Rendered inside the "Photos" tab of the project edit form (ProjectGalleryType), so it holds no <form>
+    and no named inputs: everything is sent by gallery_manager_controller.js.
+    project: Project; max_upload_mb: int; allowed_mime_types: list<string>.
+#}
+{% trans_default_domain 'admin' %}
+<div class="ya-gallery-manager" data-controller="gallery-manager"
+     data-gallery-manager-upload-url-value="{{ path('admin_project_gallery_upload', {id: project.id}) }}"
+     data-gallery-manager-upload-token-value="{{ csrf_token('gallery-upload' ~ project.id) }}"
+     data-gallery-manager-reorder-url-value="{{ path('admin_project_gallery_reorder', {id: project.id}) }}"
+     data-gallery-manager-reorder-token-value="{{ csrf_token('gallery-reorder' ~ project.id) }}"
+     data-gallery-manager-max-bytes-value="{{ max_upload_mb * 1024 * 1024 }}"
+     data-gallery-manager-texts-value="{{ {
+         saving: 'gallery.reorder.saving'|trans,
+         saved: 'gallery.reorder.saved'|trans,
+         reorderError: 'gallery.reorder.error'|trans({error: '%error%'}),
+         deleteConfirm: 'gallery.delete_confirm'|trans,
+         uploading: 'gallery.uploading'|trans({file: '%file%'}),
+         uploadError: 'gallery.flash.file_error'|trans({file: '%file%', error: '%error%'}),
+         tooLarge: 'gallery.too_large'|trans({max_mb: max_upload_mb}),
+         error: 'gallery.request_error'|trans({error: '%error%'}),
+         altSaved: 'gallery.alt_saved_short'|trans,
+     }|json_encode }}">
+
+    <div class="ya-dropzone" data-gallery-manager-target="dropzone"
+         data-action="dragover->gallery-manager#dragOver dragleave->gallery-manager#dragLeave drop->gallery-manager#drop">
+        <twig:ea:Icon name="fa fa-cloud-arrow-up" class="ya-dropzone-icon" />
+        <p class="ya-dropzone-text">{{ 'gallery.drop_hint'|trans }}</p>
+        <label class="btn btn-primary">
+            <twig:ea:Icon name="fa fa-images" /> {{ 'gallery.choose_files'|trans }}
+            <input type="file" class="visually-hidden" multiple accept="{{ allowed_mime_types|join(',') }}"
+                   data-gallery-manager-target="input" data-action="change->gallery-manager#pick">
+        </label>
+        <p class="form-text">{{ 'gallery.upload_help'|trans({max_mb: max_upload_mb}) }}</p>
+        <ul class="ya-uploads" data-gallery-manager-target="uploads" aria-live="polite"></ul>
+    </div>
+
+    <p class="ya-hint">{{ 'gallery.reorder.hint'|trans }}
+        <span class="ya-reorder-status" data-gallery-manager-target="status" aria-live="polite"></span>
+    </p>
+
+    <ol class="ya-gallery" data-gallery-manager-target="list">
+        {% for image in project.images %}
+            {% include 'admin/project/gallery/_item.html.twig' with {image: image} only %}
+        {% endfor %}
+    </ol>
+    <p class="ya-gallery-empty" data-gallery-manager-target="empty" {% if project.images is not empty %}hidden{% endif %}>
+        <twig:ea:Icon name="fa fa-circle-info" /> {{ 'gallery.empty'|trans }}
+    </p>
+</div>

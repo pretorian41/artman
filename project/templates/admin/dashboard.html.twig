@@ -1,0 +1,34 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+{% trans_default_domain 'admin' %}
+
+{% block page_title 'dashboard.page_title'|trans %}
+{% block content_title 'dashboard.overview'|trans %}
+
+{% block main %}
+    <div class="ya-stats">
+        {% for status in ['PUBLISHED', 'DRAFT', 'ARCHIVED'] %}
+            <a class="ya-stat" href="{{ path('admin_project_index', {filters: {status: {comparison: '=', value: status}}}) }}">
+                <span class="ya-stat-value">{{ projects_by_status[status] }}</span>
+                <span class="ya-stat-label">{{ ('dashboard.projects.' ~ status|lower)|trans }}</span>
+            </a>
+        {% endfor %}
+        <div class="ya-stat">
+            <span class="ya-stat-value">{{ unprocessed_images }}</span>
+            <span class="ya-stat-label">{{ 'dashboard.unprocessed_images'|trans }}</span>
+        </div>
+    </div>
+
+    <h2 class="ya-section-title">{{ 'dashboard.publications_title'|trans }}</h2>
+    <div class="ya-stats">
+        {% for status in ['SCHEDULED', 'PENDING', 'PUBLISHED', 'FAILED'] %}
+            <a class="ya-stat{{ status == 'FAILED' and publications_by_status[status] > 0 ? ' is-alert' }}" href="{{ path('admin_publication_index', {filters: {status: {comparison: '=', value: status}}}) }}">
+                <span class="ya-stat-value">{{ publications_by_status[status] }}</span>
+                <span class="ya-stat-label">{{ ('dashboard.publications.' ~ status|lower)|trans }}</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    <p>
+        <twig:ea:Button color="primary" htmlElement="a" href="{{ path('admin_project_new') }}" icon="fa fa-plus">{{ 'dashboard.new_project'|trans(domain: 'admin') }}</twig:ea:Button>
+    </p>
+{% endblock %}

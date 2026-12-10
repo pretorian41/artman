@@ -1,0 +1,23 @@
+# Domain instagram: Instagram integration. ICU MessageFormat.
+content:
+    no_images: Немає фото зі співвідношенням сторін від 4:5 до 1.91:1 — Instagram інші не приймає.
+    too_many_images: Instagram carousel — не більше {max} фото.
+    bad_ratio: '«{file}» ({width}×{height}): Instagram приймає співвідношення сторін від 4:5 до 1.91:1. Обріжте фото та завантажте знову.'
+    too_many_hashtags: Instagram дозволяє не більше {max} хештегів (зараз {count}).
+    caption_too_long: Підпис разом із хештегами — не більше {max} символів.
+api:
+    no_post_id: Instagram не повернув ID опублікованого поста. Перевірте акаунт перед повтором.
+    no_container_id: Instagram не повернув ID медіа-контейнера.
+    processing_error: Instagram не зміг обробити фото (status ERROR). Перевірте формат і співвідношення сторін.
+    container_expired: Медіа-контейнер Instagram прострочено.
+    still_processing: Instagram ще обробляє фото — повторимо пізніше.
+    already_published: Instagram повідомляє, що цей пост уже опубліковано. Перевірте акаунт — повторна публікація створила б дубль.
+form:
+    images: Фото
+    images_help: Нічого не обрано — усі придатні фото в порядку галереї (до {max}). 1 фото — звичайний пост, 2–{max} — carousel.
+    ratio_unsupported: не підходить для Instagram
+    cover: Обкладинка
+    cover_first: перше обране фото
+    caption: Підпис
+    hashtags: Хештеги
+    hashtags_help: Порожньо — теги роботи. До {max} хештегів; підпис разом із хештегами — до {chars} символів.

@@ -1,0 +1,16 @@
+# Domain bulk_import: bulk photo import (worker errors, JSON-RPC messages). ICU MessageFormat.
+import:
+    file_missing: 'File "{path}" was not found in the import folder or cannot be read.'
+    unexpected_error: 'Unexpected import error: {class}. See the application logs for details.'
+rpc:
+    unauthorized: 'An "Authorization: Bearer <token>" header with a valid import token is required.'
+    parse_error: The request body is not valid JSON.
+    invalid_request: Invalid JSON-RPC 2.0 request (jsonrpc "2.0", method and, optionally, a params object are required).
+    batch_too_large: 'Too many requests in one batch: {max} at most.'
+    method_not_found: 'Method "{method}" does not exist.'
+    invalid_params: Invalid parameters, see data.violations.
+    string_expected: 'Parameter "{field}" must be a string.'
+    list_expected: 'Parameter "{field}" must be a list of strings.'
+    status_params: Pass jobId or externalId.
+    import_not_found: Import not found.
+    internal_error: Internal server error.

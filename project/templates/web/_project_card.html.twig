@@ -1,0 +1,26 @@
+{# project: ProjectCard; eager: the first cards above the fold load immediately. MD3 elevated card. #}
+<article class="card{% if project.isFeatured %} card--featured{% endif %}">
+    <md-elevation></md-elevation>
+    <a class="card-link has-ripple has-ring" href="{{ path('project_show', {slug: project.slug}) }}">
+        <div class="card-media">
+            {% if project.cover %}
+                <img src="{{ project.cover.thumbnailUrl }}"
+                     srcset="{{ project.cover.srcset }}"
+                     sizes="(min-width: 1100px) 360px, (min-width: 700px) 45vw, 92vw"
+                     width="{{ project.cover.thumbnailWidth }}" height="{{ project.cover.thumbnailHeight }}"
+                     alt="{{ project.cover.alt }}"
+                     loading="{{ eager|default(false) ? 'eager' : 'lazy' }}" decoding="async">
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <div>
+                <h3 class="card-title">{{ project.title }}</h3>
+                {% if project.category %}<p class="card-meta">{{ project.category.name }}</p>{% endif %}
+            </div>
+            {% if project.isFeatured %}
+                <span class="card-badge" title="{{ 'home.featured'|trans }}">{% include 'web/_icon.html.twig' with {name: 'star'} only %}</span>
+            {% endif %}
+        </div>
+        {% include 'web/_md_state.html.twig' %}
+    </a>
+</article>

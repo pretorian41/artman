@@ -1,0 +1,10 @@
+# Validation constraint messages. Symfony format (not ICU): {{ limit }}.
+slug:
+    invalid: 'Slug: Latin letters, digits and hyphens only.'
+api:
+    category:
+        invalid: Invalid category slug.
+    tag:
+        invalid: Invalid tag slug.
+    locale:
+        invalid: 'Supported languages: uk, en.'

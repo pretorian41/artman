@@ -1,0 +1,41 @@
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+        - packages/translatable-text/src
+        - packages/translatable-text/tests
+        - packages/social-publishing-bundle/src
+        - packages/social-publishing-bundle/tests
+        - packages/social-publishing-bundle/config
+        - packages/instagram-bundle/src
+        - packages/instagram-bundle/tests
+        - packages/instagram-bundle/config
+        - packages/pinterest-bundle/src
+        - packages/pinterest-bundle/tests
+        - packages/pinterest-bundle/config
+        - packages/bulk-import-bundle/src
+        - packages/bulk-import-bundle/tests
+        - packages/bulk-import-bundle/config
+    excludePaths:
+        - tests/bootstrap.php
+        - packages/*/vendor/*
+    ignoreErrors:
+        # Package kernel tests run with their own minimal container (IntegrationTestKernel), not the app container.
+        -
+            identifier: symfonyContainer.serviceNotFound
+            path: packages/*/tests/Kernel/*
+        -
+            identifier: staticMethod.impossibleType
+            path: packages/social-publishing-bundle/tests/Kernel/*
+        # The subject entity type is provided by resolve_target_entities (Project in the app); the bundle knows only the interface.
+        -
+            identifier: doctrine.associationType
+            path: packages/social-publishing-bundle/src/Entity/*
+        -
+            identifier: doctrine.associationType
+            path: packages/bulk-import-bundle/src/Entity/*
+    symfony:
+        containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php

@@ -1,0 +1,8 @@
+{# Form theme of ProjectGalleryType: the "Photos" tab of the project edit page. #}
+{% block project_gallery_row %}
+    {% include 'admin/project/gallery/_manager.html.twig' with {
+        project: form.vars.project,
+        max_upload_mb: form.vars.max_upload_mb,
+        allowed_mime_types: form.vars.allowed_mime_types,
+    } only %}
+{% endblock %}

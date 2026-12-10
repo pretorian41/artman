@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+parameters:
+    # Root of the local photo storage (outside public/, a persistent volume in Docker).
+    # Inside: originals/, optimized/, thumbnails/. Only relative paths are stored in the DB.
+    app.media_storage_dir: '%env(resolve:MEDIA_STORAGE_DIR)%'
+    # Maximum size of a single uploaded photo (matches upload_max_filesize in devops/docker/php/conf.d/10-app.ini).
+    app.media.max_upload_bytes: 26214400 # 25 MB
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            string $mediaStorageDir: '%app.media_storage_dir%'
+            string $projectDir: '%kernel.project_dir%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            # Domain entities, value objects and enums are not services.
+            - '../src/Domain/**/Entity/'
+            - '../src/Domain/**/ValueObject/'
+            - '../src/Domain/**/Enum/'
+            # Read models (DTOs) of the Application layer.
+            - '../src/Application/**/View/'
+            - '../src/Application/Site/SiteInfo.php'
+            # Public API contract (request and response DTOs).
+            - '../src/Presentation/Http/Api/V1/Request/'
+            - '../src/Presentation/Http/Api/V1/Resource/'
+
+    # Project content for the social media bundle (texts, photos, links, visibility rule).
+    Artman\SocialPublishing\Subject\SubjectProviderInterface: '@App\Application\Social\ProjectSocialSubjects'
+
+    # Where bulk-imported works go: draft projects with photos.
+    Artman\BulkImport\Target\ImportTargetInterface: '@App\Application\Import\ProjectImportTarget'

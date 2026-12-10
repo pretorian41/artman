@@ -1,0 +1,58 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+{% trans_default_domain 'admin' %}
+{# trans_default_domain does not apply inside Twig components (<twig:ea:…>), so the domain is set explicitly. #}
+
+{% block page_title 'social_account.page_title'|trans %}
+{% block content_title 'social_account.content_title'|trans %}
+
+{% block main %}
+    <p class="ya-hint">{{ 'social_account.intro'|trans }}</p>
+
+    <div class="ya-social-accounts">
+        {% for item in platforms %}
+            {% set integration = item.integration %}
+            {% set account = item.account %}
+            <section class="ya-social-card">
+                <h2 class="ya-social-title"><twig:ea:Icon name="{{ integration.icon }}" /> {{ integration.label }}</h2>
+
+                {% if not item.configured %}
+                    <twig:ea:Alert variant="warning" icon="fa fa-triangle-exclamation">
+                        {{ 'social_account.not_configured'|trans({variables: item.configuration_hint}, 'admin') }}
+                    </twig:ea:Alert>
+                {% endif %}
+
+                {% if account %}
+                    <dl class="ya-social-meta">
+                        <dt>{{ 'social_account.username'|trans }}</dt><dd>@{{ account.username }}</dd>
+                        <dt>{{ 'social_account.connected_at'|trans }}</dt><dd>{{ account.connectedAt|date('d.m.Y H:i') }}</dd>
+                        <dt>{{ 'social_account.token_expires_at'|trans }}</dt>
+                        <dd>{{ account.accessTokenExpiresAt ? account.accessTokenExpiresAt|date('d.m.Y H:i') : 'social_account.token_never_expires'|trans }}</dd>
+                    </dl>
+                    {% if account.lastError %}
+                        {% set last_error = account.lastError|trans %}
+                        <twig:ea:Alert variant="danger" icon="fa fa-circle-exclamation">{{ last_error }}</twig:ea:Alert>
+                    {% endif %}
+                {% else %}
+                    <p>{{ 'social_account.not_connected'|trans }}</p>
+                {% endif %}
+
+                <div class="ya-social-actions">
+                    {% if item.configured %}
+                        <form method="post" action="{{ path('admin_social_account_connect', {platform: integration.key}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('social-connect') }}">
+                            <twig:ea:Button color="primary" icon="fa fa-plug">{{ (account ? 'social_account.reconnect' : 'social_account.connect')|trans(domain: 'admin') }}</twig:ea:Button>
+                        </form>
+                    {% endif %}
+                    {% if account %}
+                        <form method="post" action="{{ path('admin_social_account_disconnect', {platform: integration.key}) }}" onsubmit="return confirm({{ 'social_account.disconnect_confirm'|trans({platform: integration.label})|json_encode|e('html_attr') }})">
+                            <input type="hidden" name="_token" value="{{ csrf_token('social-disconnect') }}">
+                            <twig:ea:Button color="danger" variant="ghost" icon="fa fa-plug-circle-xmark">{{ 'social_account.disconnect'|trans(domain: 'admin') }}</twig:ea:Button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <p class="form-text">{{ 'social_account.redirect_uri'|trans }} <code>{{ item.redirect_uri }}</code></p>
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}

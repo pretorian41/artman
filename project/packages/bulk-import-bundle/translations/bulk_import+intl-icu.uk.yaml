@@ -1,0 +1,16 @@
+# Domain bulk_import: bulk photo import (worker errors, JSON-RPC messages). ICU MessageFormat.
+import:
+    file_missing: 'Файл «{path}» не знайдено в теці імпорту або його неможливо прочитати.'
+    unexpected_error: 'Неочікувана помилка імпорту: {class}. Деталі — у логах застосунку.'
+rpc:
+    unauthorized: 'Потрібен заголовок «Authorization: Bearer <токен>» з чинним токеном імпорту.'
+    parse_error: Тіло запиту не є коректним JSON.
+    invalid_request: Некоректний запит JSON-RPC 2.0 (потрібні jsonrpc «2.0», method і, за потреби, params-об'єкт).
+    batch_too_large: 'Забагато запитів в одному пакеті: максимум {max}.'
+    method_not_found: 'Метод «{method}» не існує.'
+    invalid_params: Некоректні параметри — деталі в data.violations.
+    string_expected: 'Параметр «{field}» має бути рядком.'
+    list_expected: 'Параметр «{field}» має бути списком рядків.'
+    status_params: Передайте jobId або externalId.
+    import_not_found: Імпорт не знайдено.
+    internal_error: Внутрішня помилка сервера.

@@ -1,0 +1,10 @@
+# /api/v1 error texts (Problem Details). ICU MessageFormat.
+problem:
+    invalid_parameters: Invalid request parameters.
+    not_found: Resource not found.
+    method_not_allowed: This method is not supported for this resource.
+    server_error: Internal server error.
+    bad_request: Bad request.
+project:
+    not_found: Work not found.
+    filter_not_found: Category or tag not found.

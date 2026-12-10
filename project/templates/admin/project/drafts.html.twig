@@ -1,0 +1,62 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+{% trans_default_domain 'admin' %}
+{# trans_default_domain does not apply inside Twig components (<twig:ea:…>), so the domain is set explicitly. #}
+
+{% block page_title %}{{ 'drafts.page_title'|trans }}{% endblock %}
+{% block content_title %}{{ 'drafts.page_title'|trans }}{% endblock %}
+
+{% block page_actions %}
+    <twig:ea:Button htmlElement="a" href="{{ path('admin_work_import_index') }}" icon="fa fa-file-import">{{ 'menu.imports'|trans(domain: 'admin') }}</twig:ea:Button>
+{% endblock %}
+
+{% block main %}
+    <p class="ya-hint">{{ 'drafts.intro'|trans }}</p>
+
+    {% if years is empty %}
+        <p>{{ 'drafts.empty'|trans }}</p>
+    {% else %}
+        <nav class="ya-years" aria-label="{{ 'drafts.years'|trans }}">
+            {% for y, count in years %}
+                <a href="{{ path('admin_project_drafts', {year: y}) }}" class="ya-year{{ y == year ? ' is-active' }}" {% if y == year %}aria-current="page"{% endif %}>
+                    {{ y == 0 ? 'drafts.no_date'|trans : y }} <span class="ya-year-count">{{ count }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        <h2 class="ya-section-title">{{ year == 0 ? 'drafts.no_date'|trans : year }}</h2>
+        <ul class="ya-drafts">
+            {% for project in drafts %}
+                {% set cover = project.coverImage %}
+                <li class="ya-draft">
+                    <a href="{{ path('admin_project_edit', {entityId: project.id}) }}" class="ya-draft-link">
+                        <span class="ya-draft-media">
+                            {% if cover and cover.thumbnailPath %}
+                                <img src="{{ media_url(cover.thumbnailPath) }}" alt="{{ cover.altText ?? project.title }}" loading="lazy">
+                            {% else %}
+                                <span class="ya-gallery-pending"><twig:ea:Icon name="fa fa-hourglass-half" /> {{ 'image.processing'|trans(domain: 'admin') }}</span>
+                            {% endif %}
+                        </span>
+                        <span class="ya-draft-title">{{ project.title }}</span>
+                    </a>
+                    <span class="ya-hint">
+                        {% include 'admin/field/work_date.html.twig' with {entity: {instance: project}} only %}
+                        · {{ 'drafts.photos'|trans({count: project.images|length}) }}
+                    </span>
+                    {% if project.images is not empty %}
+                        <form method="post" action="{{ path('admin_project_publish', {id: project.id, token: csrf_token('project-status' ~ project.id)}) }}">
+                            <twig:ea:Button color="success" variant="ghost" icon="fa fa-eye">{{ 'project.action.publish'|trans(domain: 'admin') }}</twig:ea:Button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if pages > 1 %}
+            <nav class="ya-pagination" aria-label="{{ 'drafts.pagination'|trans }}">
+                {% if page > 1 %}<a href="{{ path('admin_project_drafts', {year: year, page: page - 1}) }}">{{ 'drafts.previous'|trans }}</a>{% endif %}
+                <span>{{ 'drafts.page_status'|trans({page: page, pages: pages}) }}</span>
+                {% if page < pages %}<a href="{{ path('admin_project_drafts', {year: year, page: page + 1}) }}">{{ 'drafts.next'|trans }}</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endblock %}

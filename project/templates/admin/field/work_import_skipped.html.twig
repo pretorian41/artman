@@ -1,0 +1,2 @@
+{# Photos already in the portfolio (same file), not imported again. #}
+{% for path in entity.instance.skippedPaths %}<code>{{ path }}</code>{% if not loop.last %}<br>{% endif %}{% endfor %}

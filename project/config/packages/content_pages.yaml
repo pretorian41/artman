@@ -1,0 +1,5 @@
+# Editable pages (artman/content-pages-bundle): "about", "contacts", "home" — see App\Presentation\Admin\Site\*.
+content_pages:
+    locales: [uk, en]
+    # Title, lead and body of an English page fall back to Ukrainian; SEO texts never do.
+    fallback_locale: uk

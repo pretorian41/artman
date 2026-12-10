@@ -1,0 +1,17 @@
+{#
+    Date under the work title: when it was made, with the precision it is known to (year / month / day);
+    without one, the publication date. project: ProjectPage.
+#}
+{% set d = project.details %}
+{% set locale = app.request.locale %}
+{% if d.createdOn %}
+    {% if d.createdPrecision == 'YEAR' %}
+        <time datetime="{{ d.createdOn|date('Y') }}">{{ d.createdOn|date('Y') }}</time>
+    {% elseif d.createdPrecision == 'MONTH' %}
+        <time datetime="{{ d.createdOn|date('Y-m') }}">{{ d.createdOn|format_date(pattern: 'LLLL y', locale: locale) }}</time>
+    {% else %}
+        <time datetime="{{ d.createdOn|date('Y-m-d') }}">{{ d.createdOn|format_date('long', locale: locale) }}</time>
+    {% endif %}
+{% else %}
+    <time datetime="{{ project.publishedAt|date('Y-m-d') }}">{{ project.publishedAt|format_date('long', locale: locale) }}</time>
+{% endif %}

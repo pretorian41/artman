@@ -1,0 +1,34 @@
+{
+    "name": "artman/social-links-bundle",
+    "description": "Symfony bundle: ordered profile links of the site owner (Instagram, Behance, a website…) with platform detection and brand icons",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/doctrine-bundle": "^3.2",
+        "doctrine/orm": "^3.6",
+        "symfony/doctrine-bridge": "^8.1",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/service-contracts": "^3.6",
+        "symfony/uid": "^8.1",
+        "symfony/validator": "^8.1",
+        "twig/twig": "^3.21"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.5",
+        "symfony/translation": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Artman\\SocialLinks\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Artman\\SocialLinks\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

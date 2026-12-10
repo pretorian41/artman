@@ -1,0 +1,42 @@
+{#
+    One photo in the gallery manager. image: ProjectImage.
+    Lives inside the project edit <form>: no nested forms, no `name` attributes, buttons are type="button" —
+    every action goes through gallery_manager_controller.js (fetch).
+#}
+{% trans_default_domain 'admin' %}
+<li class="ya-gallery-item" data-id="{{ image.id }}"
+    data-gallery-manager-target="item"
+    data-token="{{ csrf_token('image-edit' ~ image.id) }}"
+    data-delete-url="{{ path('admin_project_image_gallery_delete', {id: image.id}) }}"
+    data-alt-url="{{ path('admin_project_image_gallery_alt_text', {id: image.id}) }}"
+    {% if not image.thumbnailPath %}data-refresh-url="{{ path('admin_project_image_gallery_item', {id: image.id}) }}"{% endif %}>
+    <div class="ya-gallery-media" data-gallery-handle title="{{ 'gallery.drag_hint'|trans }}">
+        {% if image.thumbnailPath %}
+            <img src="{{ media_url(image.thumbnailPath) }}" alt="{{ image.altText ?? '' }}" loading="lazy">
+        {% else %}
+            <span class="ya-gallery-pending"><twig:ea:Icon name="fa fa-hourglass-half" /> {{ 'image.processing'|trans(domain: 'admin') }}</span>
+        {% endif %}
+        <twig:ea:Badge color="primary" variant="solid" class="ya-cover-badge">{{ 'gallery.cover'|trans(domain: 'admin') }}</twig:ea:Badge>
+    </div>
+
+    <div class="ya-gallery-meta">
+        <span class="ya-filename" title="{{ image.originalFilename }}">{{ image.originalFilename }}</span>
+        <span>{{ image.width }}×{{ image.height }}</span>
+    </div>
+
+    <div class="ya-alt-inputs">
+        <input type="text" data-alt="altText" value="{{ image.altText }}" maxlength="255" class="form-control form-control-sm"
+               placeholder="{{ 'gallery.alt_uk_placeholder'|trans }}" aria-label="{{ 'gallery.alt_uk_label'|trans({file: image.originalFilename}) }}"
+               data-action="change->gallery-manager#saveAlt keydown.enter->gallery-manager#saveAltOnEnter">
+        <input type="text" data-alt="altTextEn" value="{{ image.altTextEn }}" maxlength="255" class="form-control form-control-sm"
+               placeholder="{{ 'gallery.alt_en_placeholder'|trans }}" aria-label="{{ 'gallery.alt_en_label'|trans({file: image.originalFilename}) }}"
+               data-action="change->gallery-manager#saveAlt keydown.enter->gallery-manager#saveAltOnEnter">
+    </div>
+
+    <div class="ya-gallery-actions">
+        <span class="ya-item-status" data-status aria-live="polite"></span>
+        <button type="button" class="btn btn-sm btn-link text-danger ya-gallery-delete" data-action="gallery-manager#delete">
+            <twig:ea:Icon name="fa fa-trash" /> {{ 'gallery.delete'|trans(domain: 'admin') }}
+        </button>
+    </div>
+</li>

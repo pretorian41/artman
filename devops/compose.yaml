@@ -1,0 +1,120 @@
+# Base configuration (shared by dev and prod). Relative paths are from devops/.
+# Dev:  make up    (or: cd devops && docker compose up -d — picks up compose.override.yaml)
+# Prod: docker compose -f compose.yaml -f compose.prod.yaml up -d
+
+# Fixed name: otherwise Compose would use the directory name ("devops") for networks and volumes.
+name: artman
+
+services:
+  web:
+    depends_on:
+      php:
+        condition: service_healthy
+    environment:
+      SERVER_NAME: ${SERVER_NAME:-localhost}
+    volumes:
+      # Read-only: Caddy serves optimized/ and thumbnails/, but not originals/.
+      - media:/srv/media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+  php:
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - media:/var/storage/media
+    healthcheck:
+      test: ["CMD", "php-fpm-healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  messenger-worker:
+    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "--memory-limit=256M", "-vv"]
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - media:/var/storage/media
+    # messenger:consume gracefully finishes the current message on SIGTERM (ext-pcntl).
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  # Social publishing: a separate worker per platform queue (social_<integration key>),
+  # so rate limits or failures of one network don't delay others or photo processing.
+  social-instagram-worker:
+    command: ["php", "bin/console", "messenger:consume", "social_instagram", "--time-limit=3600", "--memory-limit=256M", "-vv"]
+    depends_on:
+      database:
+        condition: service_healthy
+    stop_signal: SIGTERM
+    stop_grace_period: 120s   # Instagram waits up to ~30 s for container processing
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  social-pinterest-worker:
+    command: ["php", "bin/console", "messenger:consume", "social_pinterest", "--time-limit=3600", "--memory-limit=256M", "-vv"]
+    depends_on:
+      database:
+        condition: service_healthy
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  # Bulk photo import (JSON-RPC works.import): copies photos from the collection into media storage
+  # and creates draft projects. Its own queue, so a big import does not delay admin uploads.
+  import-worker:
+    command: ["php", "bin/console", "messenger:consume", "import", "--time-limit=3600", "--memory-limit=256M", "-vv"]
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - media:/var/storage/media
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  scheduler:
+    command: ["php", "bin/console", "messenger:consume", "scheduler_default", "--time-limit=3600", "--memory-limit=128M", "-vv"]
+    depends_on:
+      database:
+        condition: service_healthy
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes:
+      - database_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  database_data:
+  media:
+  caddy_data:
+  caddy_config:

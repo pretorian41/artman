@@ -1,0 +1,10 @@
+{% trans_default_domain 'admin' %}
+{# Work date as precise as it is known ("2019", "06.2019", "12.06.2019") and where it came from. #}
+{% set project = entity.instance %}
+{% if project.workDate %}
+    {% set precision = project.workDatePrecision.value|default('DAY') %}
+    {{ precision == 'YEAR' ? project.workDate|date('Y') : (precision == 'MONTH' ? project.workDate|date('m.Y') : project.workDate|date('d.m.Y')) }}
+    {% if project.workDateSource %}<span class="ya-hint">({{ ('project.work_date_source.' ~ project.workDateSource.value|lower)|trans }})</span>{% endif %}
+{% else %}
+    <span class="badge badge-secondary">{{ 'project.work_date_none'|trans }}</span>
+{% endif %}

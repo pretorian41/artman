@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# busybox crond doesn't pass container env vars to jobs — save them to a file (root only).
+set -euo pipefail
+
+: "${RESTIC_REPOSITORY:?RESTIC_REPOSITORY is required}"
+: "${RESTIC_PASSWORD:?RESTIC_PASSWORD is required}"
+
+umask 077
+export -p | grep -E 'declare -x (RESTIC_|AWS_|B2_|AZURE_|GOOGLE_|PG|BACKUP_|MEDIA_DIR|TZ)' > /etc/backup.env
+
+# First run: initialize the repository if it doesn't exist yet.
+if ! restic cat config >/dev/null 2>&1; then
+    echo "[backup] Initializing restic repository"
+    restic init
+fi
+
+exec "$@"

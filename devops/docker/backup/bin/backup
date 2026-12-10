@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Daily backup: DB (pg_dump custom format) and photos → restic; then retention and check.
+# shellcheck source=backup-lib
+source /usr/local/bin/backup-lib
+trap 'on_error $LINENO' ERR
+
+ping_heartbeat /start
+host_tag="artman"
+
+log "Dumping database ${PGDATABASE}"
+# Dump to a file first: a pipe won't hide a pg_dump error, and the dump is verified before upload.
+# Fixed path: identical across all snapshots (handy for restic ls/dump).
+mkdir -p /tmp/backup && dump=/tmp/backup/db.dump
+pg_dump --format=custom --compress=6 --no-owner --file="$dump"
+pg_restore --list "$dump" >/dev/null
+log "Dump OK ($(du -h "$dump" | cut -f1))"
+
+log "Uploading database snapshot"
+restic backup --host "$host_tag" --tag db --tag "db:${PGDATABASE}" "$dump"
+rm -f "$dump"
+
+log "Uploading media (${MEDIA_DIR})"
+# Derived images could be regenerated, but we copy everything: restore must be fast.
+restic backup --host "$host_tag" --tag media "$MEDIA_DIR"
+
+log "Applying retention policy"
+restic forget --host "$host_tag" --group-by tags --prune \
+    --keep-daily "${BACKUP_KEEP_DAILY:-7}" \
+    --keep-weekly "${BACKUP_KEEP_WEEKLY:-4}" \
+    --keep-monthly "${BACKUP_KEEP_MONTHLY:-12}"
+
+log "Checking repository integrity (${BACKUP_CHECK_SUBSET:-2%} of data)"
+restic check --read-data-subset="${BACKUP_CHECK_SUBSET:-2%}"
+
+log "Backup completed"
+restic snapshots --host "$host_tag" --latest 1 --compact
+ping_heartbeat

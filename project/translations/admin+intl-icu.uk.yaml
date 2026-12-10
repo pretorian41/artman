@@ -1,0 +1,333 @@
+# Admin panel (EasyAdmin), console commands. ICU MessageFormat.
+menu:
+    dashboard: Огляд
+    content: Контент
+    projects: Роботи
+    drafts: Чернетки за роками
+    imports: Імпорт фото
+    images: Фото
+    categories: Категорії
+    tags: Теги
+    social: Соцмережі
+    publications: Публікації
+    accounts: Акаунти
+    site: Сайт
+    profile: Профіль
+    home_page: Головна
+    about_page: Про мене
+    contacts_page: Контакти
+    social_links: Соцмережі
+    open_site: Відкрити сайт
+login:
+    title: Yana Art — адміністрування
+    email: Email
+    password: Пароль
+    sign_in: Увійти
+dashboard:
+    page_title: Огляд
+    overview: Огляд
+    projects:
+        published: Опубліковано
+        draft: Чернетки
+        archived: Архів
+    unprocessed_images: Фото в обробці
+    publications_title: Публікації в соцмережах
+    publications:
+        scheduled: Заплановано
+        pending: У черзі
+        published: Опубліковано
+        failed: Помилки
+    new_project: Нова робота
+common:
+    slug: Slug
+    slug_help: Залиште порожнім — буде згенеровано з назви.
+    en_fallback_help: Якщо порожньо — на англійській версії сайту показується український текст.
+    tab_english: English
+    seo_description_help: До 160 символів — оптимально для пошуку.
+    tab_main: Основне
+    tab_seo: SEO
+    seo_title: SEO-заголовок
+    seo_description: SEO-опис
+    seo_title_en: SEO-заголовок (English)
+    seo_description_en: SEO-опис (English)
+    seo_title_listing_help: Якщо порожньо — назва (і номер сторінки для пагінації).
+    seo_description_listing_help: Якщо порожньо — початок опису або згенерований текст. До 160 символів.
+    created_at: Створено
+    updated_at: Оновлено
+    edit_project: Редагувати роботу
+category:
+    singular: Категорія
+    plural: Категорії
+    name: Назва
+    description: Опис
+    name_en: Назва (English)
+    description_en: Опис (English)
+    description_help: Показується над роботами на сторінці категорії — корисний текст для відвідувачів і пошуку.
+    position: Порядок
+    is_active: Активна
+tag:
+    singular: Тег
+    plural: Теги
+    index_help: Нові теги також створюються автоматично, коли ви вводите їх у формі роботи.
+    name: Назва
+    name_en: Назва (English)
+    description: Опис
+    description_en: Опис (English)
+    description_help: Показується над роботами на сторінці тегу. Без опису сторінка тегу не індексується пошуковиками (noindex) і не потрапляє в sitemap.
+project:
+    medium: Техніка й матеріали
+    medium_help: 'Як у підписі на виставці: «Акрил, полотно», «Акварель, папір», «Цифрова ілюстрація».'
+    medium_en: Техніка й матеріали (English)
+    medium_en_help: '«Acrylic on canvas», «Watercolour on paper», «Digital illustration». Українська на англійській сторінці не підставляється.'
+    height_cm: Висота, см
+    width_cm: Ширина, см
+    depth_cm: Глибина, см
+    singular: Робота
+    plural: Роботи
+    cover: Обкладинка
+    tab:
+        main: Основне
+        photos: Фото
+        seo: SEO
+        social: Соцмережі
+    title: Назва
+    slug_help: Частина URL сторінки роботи. Залиште порожнім — буде згенеровано з назви.
+    category: Категорія
+    tags: Теги
+    tags_help: Через кому. Нові теги створюються автоматично.
+    tags_placeholder: Акрил, Ручна робота, Україна
+    description: Опис
+    status: Статус
+    status_value:
+        draft: Чернетка
+        published: Опубліковано
+        archived: Архів
+    visibility: Видимість
+    visibility_value:
+        public: Публічна
+        private: Приватна (лише адмін)
+        social_only: Лише соцмережі
+    visibility_help: Зміна видимості не видаляє вже опубліковані пости із соцмереж.
+    is_featured: Рекомендована
+    work_date: Дата роботи
+    work_date_help: Коли створено роботу (не дата публікації). Розпізнається під час імпорту; змінена вручну стає точною.
+    work_date_none: без дати
+    work_date_source:
+        request: з імпорту
+        exif: з EXIF фото
+        path: з назви файлу
+        manual: вручну
+    title_en: Назва (English)
+    description_en: Опис (English)
+    seo_title_en: SEO-заголовок (English)
+    seo_description_en: SEO-опис (English)
+    seo_title: SEO-заголовок
+    seo_title_help: Якщо порожньо — використовується назва.
+    seo_description: SEO-опис
+    published_at: Опубліковано
+    action:
+        gallery: Фото
+        publish: Опублікувати
+        archive: В архів
+        draft: У чернетки
+    flash:
+        published: Роботу опубліковано.
+        archived: Роботу переміщено в архів.
+        drafted: Роботу переміщено в чернетки.
+        social_queued: 'Соцмережі: нових публікацій — {created}, оновлень — {updated}. Виконаються у фоні.'
+        social_outdated: 'Соцмережі: {count, plural, one {# пост} few {# пости} many {# постів} other {# поста}} на платформі лишаються в старій версії (платформа не дозволяє редагування).'
+        social_cancelled: 'Соцмережі: скасовано запланованих публікацій — {count}.'
+        social_error: '{platform}: публікацію не оновлено — {error}'
+gallery:
+    drop_hint: Перетягніть фото сюди або оберіть файли
+    choose_files: Обрати файли
+    uploading: 'Завантажую «{file}»…'
+    too_large: 'Файл більший за {max_mb} МБ.'
+    request_error: 'Помилка: {error}'
+    alt_saved_short: Збережено ✓
+    upload_help: JPEG, PNG або WebP, до {max_mb} МБ кожен. Оптимізовані версії та мініатюри генеруються у фоні.
+    empty: У цієї роботи ще немає фото. Щоб опублікувати роботу, потрібне хоча б одне.
+    reorder:
+        hint: Перетягніть картки, щоб змінити порядок. Перше фото — обкладинка роботи.
+        saving: Зберігаю…
+        saved: Порядок збережено ✓
+        error: 'Не вдалося зберегти порядок: {error}'
+    drag_hint: Перетягніть, щоб змінити порядок
+    cover: Обкладинка
+    alt_uk_placeholder: Alt text (UA)
+    alt_uk_label: Alt text українською для {file}
+    alt_en_placeholder: Alt text (EN)
+    alt_en_label: Alt text англійською для {file}
+    delete_confirm: Видалити це фото? Дію не можна скасувати.
+    delete: Видалити
+    flash:
+        file_error: '«{file}»: {error}'
+        uploaded: 'Завантажено фото: {count}. Мініатюри з''являться після обробки.'
+        no_files: Оберіть хоча б один файл.
+        alt_saved: Alt text збережено.
+        deleted: Фото видалено.
+image:
+    singular: Фото
+    plural: Фото
+    thumbnail: Фото
+    project: Робота
+    alt_text: Alt text
+    alt_text_help: Опис зображення для пошукових систем і людей із вадами зору.
+    alt_text_en: Alt text (English)
+    file: Файл
+    position: Позиція
+    dimensions: Розмір
+    dimensions_value: '{width}×{height}, {size_mb, number} МБ'
+    created_at: Завантажено
+    action:
+        gallery: Галерея роботи
+    processing: Обробляється
+    none: Немає фото
+settings:
+    singular: Профіль
+    plural: Профіль
+    page_title: Профіль
+    fieldset:
+        artist: Художниця
+        seo: SEO
+    artist_name: Ім'я / назва сайту
+    tagline: Підзаголовок
+    tagline_help: 'Напр.: «Живопис, ілюстрація та дизайн».'
+    contact_email: Email
+    contact_phone: Телефон
+    location: Місто
+    english_help: Порожні поля на англійській версії сайту замінюються українськими.
+    artist_name_en: Ім'я (English)
+    artist_name_en_help: Напр. «Yana Kovalchuk».
+    tagline_en: Підзаголовок (English)
+    location_en: Місто (English)
+    default_seo_description_en: Опис сайту для пошуку (English)
+    default_seo_description: Опис сайту для пошуку
+    default_seo_description_help: Використовується на сторінках без власного опису. До 160 символів.
+social_account:
+    singular: Акаунт соцмережі
+    plural: Соцмережі
+    platform: Платформа
+    username: Акаунт
+    token_expires_at: Токен дійсний до
+    token_never_expires: безстроково
+    connected_at: Підключено
+    page_title: Соцмережі
+    content_title: Підключені соцмережі
+    intro: Публікація працює лише з професійними акаунтами (Instagram Business/Creator, Pinterest Business) через офіційні API. Токени зберігаються зашифрованими й оновлюються автоматично.
+    not_configured: 'Не налаштовано: задайте {variables} в оточенні сервера.'
+    not_connected: Не підключено.
+    connect: Підключити
+    reconnect: Підключити заново
+    disconnect: Відключити
+    disconnect_confirm: Відключити {platform}? Токени буде видалено.
+    redirect_uri: 'Redirect URI для кабінету розробника:'
+    no_authorization_code: немає коду авторизації
+    flash:
+        not_configured: '{platform} не налаштовано: задайте {variables} в оточенні сервера.'
+        state_mismatch: Сесію підключення не знайдено або вона застаріла. Спробуйте ще раз.
+        access_denied: '{platform}: доступ не надано ({reason}).'
+        connected: '{platform} підключено: @{username}.'
+        disconnected: '{platform} відключено. Заплановані публікації на цю платформу завершаться помилкою, доки акаунт не буде підключено знову.'
+publication:
+    singular: Публікація
+    plural: Публікації
+    project: Робота
+    platform: Платформа
+    status: Статус
+    status_value:
+        pending: У черзі
+        scheduled: Заплановано
+        processing: Публікується
+        published: Опубліковано
+        failed: Помилка
+        cancelled: Скасовано
+    scheduled_at: Заплановано на
+    published_at: Опубліковано
+    retry_count: Повторів
+    error: Помилка
+    external_url: Пост
+    external_id: Зовнішній ID
+    content: Контент
+    outdated: Застаріла
+    outdated_help: Робота змінилася після публікації, а платформа не дозволяє редагувати пост — на платформі стара версія.
+    image_count: Фото
+    action:
+        retry: Повторити
+        cancel: Скасувати
+    flash:
+        retried: Публікацію поставлено в чергу повторно.
+        cancelled: Публікацію скасовано.
+console:
+    admin_create:
+        password_required: Задайте пароль у змінній ADMIN_PASSWORD або запустіть команду інтерактивно.
+        password: Пароль
+        password_repeat: Повторіть пароль
+        password_mismatch: Паролі не збігаються.
+        created: Адміністратора {email} створено.
+        updated: Пароль для {email} оновлено.
+drafts:
+    page_title: Чернетки за роками
+    intro: Неопубліковані роботи за роком створення (дата розпізнається під час імпорту або задається у формі роботи). Перевірте назву, опис і фото, потім опублікуйте.
+    empty: Чернеток немає.
+    years: Роки
+    no_date: Без дати
+    photos: '{count, plural, one {# фото} few {# фото} many {# фото} other {# фото}}'
+    pagination: Сторінки
+    previous: ← Попередня
+    next: Наступна →
+    page_status: 'Сторінка {page} з {pages}'
+work_import:
+    singular: Імпорт
+    plural: Імпорт фото
+    created_at: Отримано
+    finished_at: Завершено
+    status: Статус
+    status_value:
+        queued: У черзі
+        processing: Обробляється
+        done: Чернетку створено
+        duplicate: Дублікат
+        failed: Помилка
+    title: Робота
+    photos: Фото
+    project: Чернетка
+    error: Помилка
+    external_id: Зовнішній ID
+    description: Опис
+    tags: Теги
+    requested_date: Дата в запиті
+    skipped: Пропущені фото (вже є в портфоліо)
+site_contacts:
+    singular: Контакти
+    page_title: Контакти
+    fieldset:
+        details: Контактні дані
+        page: Сторінка «Контакти»
+    details_help: Показуються на сторінці «Контакти» і в розмітці для пошуковиків.
+    page_help: Заголовок, вступ і додатковий текст сторінки. Порожні поля — стандартні тексти сайту.
+content_page:
+    singular: Сторінка
+    about:
+        page_title: Про мене
+        title_help: Порожньо — «Про мене».
+    home:
+        page_title: Головна сторінка
+    contacts:
+        page_title: Контакти
+social_link:
+    singular: Посилання
+    plural: Соцмережі
+    index_help: Профілі в соцмережах і на інших сайтах — у підвалі сайту, на сторінці «Контакти» і в розмітці для пошуковиків (sameAs). Порядок — стрілками.
+    url: Посилання
+    url_help: Повна адреса профілю, напр. https://www.instagram.com/yana.art
+    platform: Платформа
+    platform_auto: Визначити автоматично
+    platform_help: Зазвичай визначається з посилання. Обирайте вручну для Mastodon або щоб показати іншу іконку.
+    platform_website: Інший сайт
+    label: Підпис
+    label_help: Порожньо — назва платформи (для сайту — домен).
+    visible: Показувати
+    action:
+        up: Вище
+        down: Нижче

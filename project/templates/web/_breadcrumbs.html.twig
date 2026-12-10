@@ -1,0 +1,14 @@
+{# crumbs: list of [name, absolute URL]; the last one is the current page (not a link). Mirrors ld_breadcrumbs(). #}
+<nav class="breadcrumbs" aria-label="{{ 'site.breadcrumbs'|trans }}">
+    <ol>
+        {% for crumb in crumbs %}
+            <li>
+                {% if loop.last %}
+                    <span aria-current="page">{{ crumb[0] }}</span>
+                {% else %}
+                    <a href="{{ crumb[1] }}">{{ crumb[0] }}</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>

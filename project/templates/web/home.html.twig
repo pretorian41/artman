@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% set cover = featured is not empty and featured[0].cover ? featured[0].cover : null %}
+
+{% block og_image %}
+    {% if cover %}
+        <meta property="og:image" content="{{ cover.url }}">
+        <meta property="og:image:width" content="{{ cover.width }}">
+        <meta property="og:image:height" content="{{ cover.height }}">
+        <meta property="og:image:alt" content="{{ cover.alt }}">
+    {% endif %}
+{% endblock %}
+
+{% block structured_data %}
+    {{ json_ld(ld_website(), ld_person(cover ? cover.url : null)) }}
+{% endblock %}
+
+{% block body %}
+    <section class="hero container">
+        <div class="hero-surface">
+            <h1 class="hero-title">{{ site().artistName }}</h1>
+            {% if site().tagline %}<p class="hero-tagline">{{ site().tagline }}</p>{% endif %}
+            {% if site().homeIntroHtml %}<div class="hero-intro prose">{{ site().homeIntroHtml|raw }}</div>{% endif %}
+            <p class="hero-actions">
+                <a class="button has-ripple has-ring" href="{{ path('portfolio') }}"><md-elevation></md-elevation>{{ 'home.view_portfolio'|trans }}{% include 'web/_icon.html.twig' with {name: 'arrow_forward'} only %}{% include 'web/_md_state.html.twig' %}</a>
+                <a class="button button--outlined has-ripple has-ring" href="{{ path('about') }}">{{ 'home.about_me'|trans }}{% include 'web/_md_state.html.twig' %}</a>
+            </p>
+        </div>
+    </section>
+
+    {% if featured is not empty %}
+        <section class="container section" aria-labelledby="featured-title">
+            <h2 id="featured-title" class="section-title">{{ 'home.featured'|trans }}</h2>
+            <div class="mosaic" data-controller="masonry">
+                <div class="mosaic-sizer" aria-hidden="true"></div>
+                <div class="mosaic-gutter" aria-hidden="true"></div>
+                {% for project in featured %}
+                    {% include 'web/_mosaic_tile.html.twig' with {project: project, eager: loop.index <= 4} only %}
+                {% endfor %}
+            </div>
+            <p class="mosaic-more">
+                <a class="button button--tonal has-ripple has-ring" href="{{ path('portfolio') }}">{{ 'portfolio.all_works'|trans }}{% include 'web/_icon.html.twig' with {name: 'arrow_forward'} only %}{% include 'web/_md_state.html.twig' %}</a>
+            </p>
+        </section>
+    {% endif %}
+
+    {% if categories is not empty %}
+        <section class="container section" aria-labelledby="categories-title">
+            <h2 id="categories-title" class="section-title">{{ 'home.directions'|trans }}</h2>
+            {% include 'web/_category_nav.html.twig' with {categories: categories, current: false} only %}
+        </section>
+    {% endif %}
+
+    {% if site().socialLinks is not empty %}
+        <section class="container section section--social">
+            <h2 class="section-title">{{ 'home.follow'|trans }}</h2>
+            {% include 'web/_social_links.html.twig' %}
+        </section>
+    {% endif %}
+{% endblock %}

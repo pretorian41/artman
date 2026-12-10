@@ -1,0 +1,54 @@
+{# Form theme of the content pages bundle: locale tabs of PageType and the TipTap editor of RichTextType. #}
+
+{% block content_pages_page_widget %}
+    {% set tabs_id = id ~ '-locales' %}
+    <div class="cp-page-form">
+        <ul class="nav nav-tabs" role="tablist">
+            {% for child in form %}
+                <li class="nav-item" role="presentation">
+                    <button type="button" class="nav-link{% if loop.first %} active{% endif %}" role="tab"
+                            data-bs-toggle="tab" data-bs-target="#{{ child.vars.id }}-pane"
+                            aria-controls="{{ child.vars.id }}-pane" aria-selected="{{ loop.first ? 'true' : 'false' }}">
+                        {{ child.vars.label }}
+                        {% if child.vars.errors|length or (child.vars.valid is same as(false)) %}<span class="badge bg-danger">!</span>{% endif %}
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+        <div class="tab-content pt-3">
+            {% for child in form %}
+                <div class="tab-pane fade{% if loop.first %} show active{% endif %}" id="{{ child.vars.id }}-pane" role="tabpanel">
+                    {{ form_widget(child) }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block content_pages_rich_text_widget %}
+    {% set buttons = [
+        ['bold', 'fa fa-bold'], ['italic', 'fa fa-italic'], ['strike', 'fa fa-strikethrough'], ['|'],
+        ['h2', 'fa fa-heading', 'H2'], ['h3', 'fa fa-heading', 'H3'], ['paragraph', 'fa fa-paragraph'], ['|'],
+        ['bulletList', 'fa fa-list-ul'], ['orderedList', 'fa fa-list-ol'], ['blockquote', 'fa fa-quote-right'], ['hr', 'fa fa-minus'], ['|'],
+        ['link', 'fa fa-link'], ['unlink', 'fa fa-link-slash'], ['|'],
+        ['undo', 'fa fa-rotate-left'], ['redo', 'fa fa-rotate-right'],
+    ] %}
+    <div class="cp-rich-text" data-controller="rich-text"
+         data-rich-text-link-prompt-value="{{ 'content_pages.editor.link_prompt'|trans({}, 'content_pages') }}">
+        <div class="cp-rich-text-toolbar" role="toolbar" aria-label="{{ 'content_pages.editor.toolbar'|trans({}, 'content_pages') }}" data-rich-text-target="toolbar" hidden>
+            {% for button in buttons %}
+                {% if button[0] == '|' %}
+                    <span class="cp-rich-text-separator" aria-hidden="true"></span>
+                {% else %}
+                    {% set label = ('content_pages.editor.' ~ button[0])|trans({}, 'content_pages') %}
+                    <button type="button" class="btn btn-sm" data-action="rich-text#command" data-command="{{ button[0] }}" title="{{ label }}" aria-label="{{ label }}">
+                        <i class="{{ button[1] }}" aria-hidden="true"></i>{% if button[2] is defined %}<span class="cp-rich-text-level">{{ button[2]|slice(1) }}</span>{% endif %}
+                    </button>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <div class="cp-rich-text-editor" data-rich-text-target="editor"></div>
+        {% set attr = attr|merge({'data-rich-text-target': 'input', rows: attr.rows|default(10)}) %}
+        {{ block('textarea_widget') }}
+    </div>
+{% endblock %}

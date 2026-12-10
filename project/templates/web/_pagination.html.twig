@@ -1,0 +1,17 @@
+{# pager: Paginated; route/params: the current route #}
+{% if pager.pageCount > 1 %}
+    <nav class="pagination" aria-label="{{ 'pagination.label'|trans }}">
+        {% if pager.hasPrevious %}
+            {% set prev = pager.page - 1 %}
+            <a class="button button--tonal has-ripple has-ring" rel="prev" href="{{ path(route, prev > 1 ? params|merge({page: prev}) : params) }}">
+                {% include 'web/_icon.html.twig' with {name: 'arrow_back'} only %}{{ 'pagination.previous'|trans }}{% include 'web/_md_state.html.twig' %}
+            </a>
+        {% endif %}
+        <span class="pagination-status">{{ 'pagination.status'|trans({page: pager.page, pages: pager.pageCount}) }}</span>
+        {% if pager.hasNext %}
+            <a class="button button--tonal has-ripple has-ring" rel="next" href="{{ path(route, params|merge({page: pager.page + 1})) }}">
+                {{ 'pagination.next'|trans }}{% include 'web/_icon.html.twig' with {name: 'arrow_forward'} only %}{% include 'web/_md_state.html.twig' %}
+            </a>
+        {% endif %}
+    </nav>
+{% endif %}

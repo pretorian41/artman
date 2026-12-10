@@ -1,0 +1,54 @@
+# Domain social: publishing core (errors, channels form). ICU MessageFormat.
+publication:
+    invalid_transition: Action "{action}" is not possible for a publication in status {status}.
+    action:
+        mark_due: queue
+        start_processing: start publishing
+        mark_published: mark as published
+        fail_attempt: record an error
+        fail: mark as failed
+        retry: retry
+        cancel: cancel
+        revise: change content
+    subject_not_publishable: This work cannot be published to social networks right now (it is not published or is private).
+    account_not_connected: The {platform} account is not connected (Admin → Social networks).
+    images_removed: Some photos of the publication were deleted. Save the work again to update the publication.
+    image_processing: Photo "{file}" is still being processed.
+    unexpected_error: 'Unexpected error: {class}. See the application logs for details.'
+    interrupted: 'The publication was interrupted (the worker stopped mid-way). Check the account: if there is no post, click "Retry".'
+    busy: The publication is being processed right now. Try saving again in a minute.
+    update_unsupported: '{platform} does not allow editing a published post.'
+api:
+    reconnect: '{error} Reconnect the account (Admin → Social networks).'
+    response: '{platform} API: {message}'
+    connection: '{platform} API: connection error: {message}'
+    uncertain: '{error} The outcome is unknown: check the account, and if there is no post, click "Retry".'
+    missing_field: '{platform} API: the response has no "{field}" field.'
+account:
+    token_expired: The token has expired.
+    token_refresh_failed: 'Could not refresh the token: {error}'
+status:
+    pending: Queued
+    scheduled: Scheduled
+    processing: Publishing
+    published: Published
+    failed: Failed
+    cancelled: Cancelled
+form:
+    intro: Turn on the platforms where the work should appear. After saving, publications are created or updated in the background. Empty text fields take the title, description and tags of the work, so changes to them reach social networks too.
+    not_publishable: Only a published work with visibility "Public" or "Social networks only" can be published.
+    no_integrations: No social network integrations are installed.
+    account_not_connected: Account not connected.
+    connect: Connect
+    scheduled_at: Publication date
+    scheduled_at_help: Empty means as soon as possible. Applies to new and not yet executed publications.
+    publication: Publication
+    status: Status
+    date: Date
+    photos: '{count, plural, one {photo} other {photos}}'
+    outdated: Old version on the platform
+    outdated_help: The work changed after publishing, and the platform does not allow editing the post.
+    updating: Updating
+    open: Open
+    no_images: The work has no photos yet.
+    image_processing: Processing…

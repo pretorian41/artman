@@ -1,0 +1,54 @@
+{
+    "name": "artman/social-publishing-bundle",
+    "description": "Symfony bundle: social network publishing core — channels as checkboxes in the entity form, queued publications with retries, duplicate protection, OAuth accounts. Platforms are separate bundles.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.4",
+        "doctrine/doctrine-bundle": "^3.2",
+        "doctrine/orm": "^3.6",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.1",
+        "symfony/doctrine-bridge": "^8.1",
+        "symfony/form": "^8.1",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/http-client-contracts": "^3.6",
+        "symfony/messenger": "^8.1",
+        "symfony/translation-contracts": "^3.6",
+        "symfony/uid": "^8.1",
+        "artman/translatable-text": "^1.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.5",
+        "symfony/http-client": "^8.1",
+        "symfony/translation": "^8.1",
+        "symfony/twig-bundle": "^8.1",
+        "symfony/yaml": "^8.1"
+    },
+    "suggest": {
+        "symfony/twig-bundle": "Form theme @SocialPublishing/form/theme.html.twig",
+        "artman/instagram-bundle": "Instagram integration",
+        "artman/pinterest-bundle": "Pinterest integration"
+    },
+    "autoload": {
+        "psr-4": {
+            "Artman\\SocialPublishing\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Artman\\SocialPublishing\\Tests\\": "tests/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../translatable-text",
+            "options": {"versions": {"artman/translatable-text": "1.0.0"}}
+        }
+    ],
+    "config": {
+        "sort-packages": true
+    }
+}

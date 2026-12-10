@@ -1,0 +1,7 @@
+# Bulk photo import into draft works (artman/bulk-import-bundle): JSON-RPC gateway POST /api/rpc → queue → import-worker.
+bulk_import:
+    draft_class: App\Domain\Catalog\Entity\Project
+    # The photo collection (mounted read-only in prod, see devops/compose.prod.yaml).
+    directory: '%env(resolve:IMPORT_DIR)%'
+    rpc_token: '%env(IMPORT_RPC_TOKEN)%'
+    transport: import

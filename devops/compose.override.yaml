@@ -1,0 +1,55 @@
+# Local development: code is mounted from the host, site at http://localhost:8080
+
+x-php-dev: &php-dev
+  build:
+    context: ..
+    dockerfile: devops/docker/Dockerfile
+    target: php_dev
+  image: artman-php-dev
+  user: "${UID:-1000}:${GID:-1000}"
+  environment:
+    APP_ENV: dev
+    COMPOSER_HOME: /tmp/composer
+    # In dev the storage is a bind mount to avoid permission issues.
+    MEDIA_STORAGE_DIR: /app/var/storage/media
+  volumes:
+    - ../project:/app
+
+services:
+  web:
+    image: caddy:2.10-alpine
+    environment:
+      SERVER_NAME: ":80"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../project/public:/app/public:ro
+      - ../project/var/storage/media:/srv/media:ro
+    ports:
+      - "8080:80"
+
+  php:
+    <<: *php-dev
+
+  messenger-worker:
+    <<: *php-dev
+    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=600", "-vv"]
+
+  social-instagram-worker:
+    <<: *php-dev
+    command: ["php", "bin/console", "messenger:consume", "social_instagram", "--time-limit=600", "-vv"]
+
+  social-pinterest-worker:
+    <<: *php-dev
+    command: ["php", "bin/console", "messenger:consume", "social_pinterest", "--time-limit=600", "-vv"]
+
+  import-worker:
+    <<: *php-dev
+    command: ["php", "bin/console", "messenger:consume", "import", "--time-limit=600", "-vv"]
+
+  scheduler:
+    <<: *php-dev
+    command: ["php", "bin/console", "messenger:consume", "scheduler_default", "--time-limit=600", "-vv"]
+
+  database:
+    ports:
+      - "127.0.0.1:5432:5432"

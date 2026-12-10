@@ -1,0 +1,4 @@
+# JSON-RPC gateway of the bulk photo import: POST /api/rpc (stateless "api" firewall, ?locale= for messages).
+bulk_import:
+    resource: '@BulkImportBundle/config/routes.php'
+    prefix: /api

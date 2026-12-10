@@ -1,0 +1,5 @@
+# Validation messages of the import request (Symfony format: {{ path }}).
+bulk_import:
+    date:
+        invalid: 'Date: YYYY, YYYY-MM or YYYY-MM-DD, not before 1950 and not in the future.'
+    photo_not_found: 'File "{{ path }}" was not found in the import folder.'

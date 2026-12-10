@@ -1,0 +1,107 @@
+# Production: images from GHCR, secrets from environment variables (.env.prod on the server, outside git).
+# docker compose --env-file .env.prod -f compose.yaml -f compose.prod.yaml up -d
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+x-php-prod: &php-prod
+  image: ${IMAGE_PREFIX:?}/php:${IMAGE_TAG:?}
+  environment:
+    APP_ENV: prod
+    APP_SECRET: ${APP_SECRET:?}
+    DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?}@database:5432/${POSTGRES_DB:-app}?serverVersion=17&charset=utf8
+    DEFAULT_URI: https://${SERVER_NAME:?}
+    # Social networks: token encryption key is required; APP_ID/SECRET once the platform is connected.
+    SOCIAL_TOKEN_KEY: ${SOCIAL_TOKEN_KEY:?}
+    INSTAGRAM_APP_ID: ${INSTAGRAM_APP_ID:-}
+    INSTAGRAM_APP_SECRET: ${INSTAGRAM_APP_SECRET:-}
+    PINTEREST_APP_ID: ${PINTEREST_APP_ID:-}
+    PINTEREST_APP_SECRET: ${PINTEREST_APP_SECRET:-}
+    PINTEREST_API_BASE: ${PINTEREST_API_BASE:-https://api.pinterest.com/v5}
+    INSTAGRAM_GRAPH_VERSION: ${INSTAGRAM_GRAPH_VERSION:-v24.0}
+    # Bulk import: the photo collection is mounted read-only (see services php and import-worker below).
+    IMPORT_DIR: /var/import
+    IMPORT_RPC_TOKEN: ${IMPORT_RPC_TOKEN:-}
+  logging: *logging
+
+services:
+  web:
+    image: ${IMAGE_PREFIX:?}/caddy:${IMAGE_TAG:?}
+    environment:
+      SERVER_NAME: ${SERVER_NAME:?}
+      HSTS_HEADER: Strict-Transport-Security "max-age=31536000; includeSubDomains"
+      # Behind Cloudflare (docs/deploy-proxmox.md): Let's Encrypt via DNS-01 with a Zone:DNS:Edit token,
+      # real client IP from CF-Connecting-IP, trusted only from Cloudflare networks.
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:?}
+      CADDY_ACME_DNS: acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+      CADDY_TRUSTED_PROXIES: cloudflare
+      CADDY_CLIENT_IP_HEADERS: CF-Connecting-IP X-Forwarded-For
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    logging: *logging
+
+  php:
+    <<: *php-prod
+    volumes:
+      - media:/var/storage/media
+      # The collection on the host (e.g. a folder linked on the Proxmox server); the gateway checks paths in it.
+      - ${IMPORT_HOST_DIR:-./import}:/var/import:ro
+
+  messenger-worker:
+    <<: *php-prod
+
+  social-instagram-worker:
+    <<: *php-prod
+
+  social-pinterest-worker:
+    <<: *php-prod
+
+  import-worker:
+    <<: *php-prod
+    volumes:
+      - media:/var/storage/media
+      - ${IMPORT_HOST_DIR:-./import}:/var/import:ro
+
+  scheduler:
+    <<: *php-prod
+
+  database:
+    logging: *logging
+
+  # Daily backup of DB and photos to an external restic repository + weekly restore verification
+  # (devops/docker/backup, docs/operations.md).
+  backup:
+    image: ${IMAGE_PREFIX:?}/backup:${IMAGE_TAG:?}
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PGHOST: database
+      PGUSER: ${POSTGRES_USER:-app}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: ${POSTGRES_DB:-app}
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:?}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:?}
+      # S3-compatible storage (Backblaze B2, Hetzner Object Storage, Wasabi…) — for backups only.
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-}
+      BACKUP_HEARTBEAT_URL: ${BACKUP_HEARTBEAT_URL:-}
+      BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-7}
+      BACKUP_KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-4}
+      BACKUP_KEEP_MONTHLY: ${BACKUP_KEEP_MONTHLY:-12}
+    volumes:
+      - media:/var/storage/media:ro
+      - restic_cache:/root/.cache/restic
+      # Key and known_hosts for an sftp: repository (e.g. Hetzner Storage Box); otherwise an empty directory.
+      - ./backup-ssh:/root/.ssh:ro
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  restic_cache:

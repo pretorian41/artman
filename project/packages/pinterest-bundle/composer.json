@@ -1,0 +1,40 @@
+{
+    "name": "artman/pinterest-bundle",
+    "description": "Pinterest integration for artman/social-publishing-bundle: a checkbox in the entity form, OAuth, a Pin per selected photo, Pins updated when the entity changes",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.5",
+        "symfony/cache-contracts": "^3.6",
+        "symfony/form": "^8.1",
+        "symfony/framework-bundle": "^8.1",
+        "artman/social-publishing-bundle": "^1.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.5",
+        "symfony/http-client": "^8.1",
+        "symfony/translation": "^8.1",
+        "symfony/twig-bundle": "^8.1",
+        "symfony/yaml": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Artman\\Pinterest\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Artman\\Pinterest\\Tests\\": "tests/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../*",
+            "options": {"versions": {"artman/social-publishing-bundle": "1.0.0", "artman/translatable-text": "1.0.0"}}
+        }
+    ],
+    "config": {
+        "sort-packages": true
+    }
+}

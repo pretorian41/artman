@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{# Texts come from the editable "about" page (admin → Site → About); translations are the defaults. #}
+{% set about = page('about') %}
+{% set heading = about.title ?? 'about.title'|trans %}
+{% set crumbs = [[site().artistName, url('home')], [heading, url('about')]] %}
+
+{% block title %}{{ about.seoTitle ?? heading }}{% endblock %}
+{% block description %}{{ about.seoDescription ?? (about.lead ?? about.bodyText ?? site().homeIntro ?? '')|u.collapseWhitespace.truncate(160, '…', false) }}{% endblock %}
+
+{% block structured_data %}
+    {{ json_ld(
+        ld_page('ProfilePage', heading, url('about')),
+        ld_person()
+    ) }}
+{% endblock %}
+
+{% block body %}
+    <div class="container section narrow">
+        <header class="page-header">
+            {% include 'web/_breadcrumbs.html.twig' with {crumbs: crumbs} only %}
+            <h1 class="page-title">{{ heading }}</h1>
+            {% if about.lead ?? null %}<p class="page-lead">{{ about.lead }}</p>{% endif %}
+        </header>
+
+        {% if about.bodyHtml ?? null %}
+            <div class="prose">{{ about.bodyHtml|raw }}</div>
+        {% elseif site().homeIntroHtml %}
+            <div class="prose">{{ site().homeIntroHtml|raw }}</div>
+        {% endif %}
+
+        <p class="hero-actions"><a class="button has-ripple has-ring" href="{{ path('contacts') }}"><md-elevation></md-elevation>{{ 'about.contact_me'|trans }}{% include 'web/_md_state.html.twig' %}</a></p>
+    </div>
+{% endblock %}

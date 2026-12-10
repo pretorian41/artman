@@ -1,0 +1,7 @@
+{% trans_default_domain 'admin' %}
+{% set image = entity.instance %}
+{% if image.thumbnailPath %}
+    <img src="{{ media_url(image.thumbnailPath) }}" alt="{{ image.altText ?? '' }}" class="ya-cover" loading="lazy">
+{% else %}
+    <span class="ya-cover ya-cover-pending" title="{{ 'image.processing'|trans }}"><twig:ea:Icon name="fa fa-hourglass-half" /></span>
+{% endif %}

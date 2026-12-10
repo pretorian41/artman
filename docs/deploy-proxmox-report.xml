@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Звіт: розгортання artman на домашньому Proxmox за Cloudflare і MikroTik.
+  Статуси:
+    implemented — код написано і перевірено локально (див. <verification>);
+    manual      — дія, яку виконує людина (облікові записи, токени, кнопки в панелях);
+    pending     — ще не виконано на реальній інфраструктурі (виконується за docs/deploy-proxmox.md).
+-->
+<deploymentReport project="artman" date="2026-12-04" plan="docs/deploy-proxmox.md">
+
+  <target>
+    <host type="proxmox-ve" minVersion="8.1" virtiofsMinVersion="8.4">
+      <cpu model="Intel Core i5-6200U" cores="2" threads="4"/>
+      <memory totalGiB="8" reservedForHostGiB="1.5" zfsArcMaxGiB="1"/>
+    </host>
+    <vm id="120" name="artman" os="Debian 13 (cloud image)" vcpu="4" cpuType="host"
+        memoryMiB="4096" balloonMinMiB="2048" diskGiB="40" swapGiB="2" ip="192.168.88.50/24"/>
+    <tls>
+      <edge provider="Cloudflare Universal SSL" cost="free" renewal="automatic (Cloudflare)"/>
+      <origin provider="Let's Encrypt" challenge="DNS-01 via Cloudflare API" client="Caddy + caddy-dns/cloudflare"
+              cost="free" renewal="automatic (Caddy, ~30 days before expiry)"/>
+      <cloudflareSslMode>Full (strict)</cloudflareSslMode>
+    </tls>
+    <network router="MikroTik RouterOS 7.x">
+      <forward proto="tcp" publicPort="443" to="192.168.88.50:443" allowedSources="Cloudflare IPv4 (address-list, weekly refresh)"/>
+      <notForwarded ports="80, 22, 8006"/>
+      <publicIp type="static" confirmed="2026-12-05" dnsUpdate="once, cloudflare/setup-zone.sh (PUBLIC_IP)"/>
+      <dynamicIp enabled="false" switch="CF_DDNS=yes" solution="systemd timer on the VM, Cloudflare API, every 5 min"/>
+    </network>
+  </target>
+
+  <stages>
+    <stage n="0" name="Передумови" status="manual">
+      <actions>
+        <action>Додати домен у Cloudflare (Free), змінити NS у реєстратора, дочекатися статусу active</action>
+        <action status="done" date="2026-12-04">Перевірити відсутність CGNAT: провайдер надає білий статичний IP — port forwarding можливий, DDNS не потрібен</action>
+        <action>Створити токени Cloudflare: setup (Zone Read, DNS Edit, Zone Settings Edit) і server (Edit zone DNS)</action>
+        <action>Заповнити devops/homelab/homelab.env і .env.prod (з CLOUDFLARE_API_TOKEN)</action>
+      </actions>
+      <artifacts>
+        <file>devops/homelab/homelab.env.example</file>
+        <file>devops/deploy/.env.prod.example</file>
+      </artifacts>
+    </stage>
+
+    <stage n="1" name="Підготовка хоста Proxmox" status="implemented" runsOn="proxmox-host" as="root">
+      <script>devops/homelab/proxmox/prepare-host.sh</script>
+      <actions>
+        <action>Перевірка VT-x і обсягу RAM</action>
+        <action>Обмеження ZFS ARC до 1 ГБ (якщо ZFS)</action>
+        <action>Увімкнення snippets на сховищі local (cloud-init vendor data)</action>
+        <action>Перевірка версії для virtiofs (колекція фото)</action>
+      </actions>
+    </stage>
+
+    <stage n="2" name="Створення VM" status="implemented" runsOn="proxmox-host" as="root">
+      <script>devops/homelab/proxmox/create-vm.sh</script>
+      <actions>
+        <action>Завантаження Debian 13 genericcloud з перевіркою SHA512</action>
+        <action>VM: q35, 3 vCPU host, 4 ГБ (balloon 2 ГБ), virtio-scsi-single + iothread, discard/ssd, автостарт</action>
+        <action>cloud-init: користувач deploy, SSH-ключ, статичний IP, qemu-guest-agent, оновлення</action>
+        <action>virtiofs-шар photo-archive для масового імпорту (опційно)</action>
+      </actions>
+    </stage>
+
+    <stage n="3" name="Системне налаштування VM" status="implemented" runsOn="vm" as="root (via push-to-vm.sh)">
+      <script>devops/homelab/vm/bootstrap.sh</script>
+      <actions>
+        <action>Docker Engine + Compose plugin з офіційного репозиторію</action>
+        <action>Swap 2 ГБ, vm.swappiness=10, ліміти journald і логів Docker</action>
+        <action>unattended-upgrades з перезавантаженням о 04:30</action>
+        <action>SSH лише за ключем, без root</action>
+        <action>/opt/artman, монтування колекції фото read-only</action>
+        <action>Таймер Cloudflare DDNS (artman-cf-ddns.timer) — встановлено, вимкнено: IP статичний (CF_DDNS=no)</action>
+      </actions>
+      <artifacts>
+        <file>devops/homelab/vm/cf-ddns.sh</file>
+        <file>devops/homelab/vm/artman-cf-ddns.service</file>
+        <file>devops/homelab/vm/artman-cf-ddns.timer</file>
+      </artifacts>
+    </stage>
+
+    <stage n="4" name="Конфігурація застосунку на VM" status="implemented" runsOn="workstation">
+      <script>devops/homelab/vm/push-to-vm.sh</script>
+      <actions>
+        <action>Завантаження compose.yaml, compose.prod.yaml, deploy.sh, rollback.sh</action>
+        <action>Завантаження .env.prod (chmod 600) і /etc/artman/ddns.env через stdin SSH</action>
+        <action>Перевірка SERVER_NAME = DOMAIN і наявності CLOUDFLARE_API_TOKEN</action>
+      </actions>
+    </stage>
+
+    <stage n="5" name="Cloudflare: DNS і SSL" status="implemented" runsOn="workstation (home LAN)">
+      <script>devops/homelab/cloudflare/setup-zone.sh</script>
+      <actions>
+        <action>A-запис домену → публічний IP, proxied; відмова для приватних/CGNAT адрес</action>
+        <action>SSL Full (strict), Always Use HTTPS, Automatic HTTPS Rewrites, min TLS 1.2, TLS 1.3, HTTP/3</action>
+      </actions>
+      <manual>Bot Fight Mode — вимкнено (Instagram/Pinterest мають завантажувати фото); видалити setup-токен</manual>
+    </stage>
+
+
+    <stage n="6" name="MikroTik: port forwarding" status="implemented" runsOn="workstation → router (SSH) або WinBox">
+      <script>devops/homelab/mikrotik/render-rsc.sh</script>
+      <template>devops/homelab/mikrotik/artman.rsc.tpl</template>
+      <actions>
+        <action>address-list cloudflare: стартовий список + скрипт artman-cf-ips із щотижневою синхронізацією і захистом від неповної відповіді</action>
+        <action>dst-nat WAN:443/tcp, src-address-list=cloudflare → VM:443</action>
+        <action>Ідемпотентний повторний імпорт (позначка artman:), вивід WAN-адрес для перевірки CGNAT</action>
+      </actions>
+    </stage>
+
+    <stage n="7" name="Перший deploy і CI/CD" status="implemented" runsOn="vm + GitHub">
+      <script>devops/homelab/github/install-runner.sh</script>
+      <changedFiles>
+        <file change="джоб deploy-self-hosted (DEPLOY_MODE=self-hosted); shellcheck для devops/homelab">.github/workflows/ci.yml</file>
+      </changedFiles>
+      <manual>docker login ghcr.io на VM; ./deploy.sh &lt;git-sha&gt;; app:admin:create; GitHub Variables DEPLOY_ENABLED, DEPLOY_MODE</manual>
+    </stage>
+
+    <stage n="8" name="Перевірка" status="implemented" runsOn="workstation (home LAN)">
+      <script>devops/homelab/verify.sh</script>
+      <checks>
+        <check>Відповідь іде через Cloudflare (server: cloudflare, cf-ray)</check>
+        <check>http → https</check>
+        <check>Edge-сертифікат і строк дії</check>
+        <check>/health = ok</check>
+        <check>Origin-сертифікат на VM від Let's Encrypt, &gt;= 14 днів до закінчення</check>
+        <check manual="true">Прямий доступ до публічного IP:443 ззовні — таймаут</check>
+      </checks>
+    </stage>
+  </stages>
+
+  <codeChanges name="Caddy за Cloudflare (зміни в образі; потрапляють на сервер через CI-збірку, використовуються з етапу 7)" status="implemented">
+    <changedFiles>
+      <file change="caddy_builder stage: xcaddy + caddy-dns/cloudflare + caddy-cloudflare-ip">devops/docker/Dockerfile</file>
+      <file change="CADDY_ACME_DNS, CADDY_TRUSTED_PROXIES, CADDY_CLIENT_IP_HEADERS (дефолти dev не змінились)">devops/docker/caddy/Caddyfile</file>
+      <file change="web: CLOUDFLARE_API_TOKEN (обов'язковий), acme_dns cloudflare, trusted_proxies cloudflare">devops/compose.prod.yaml</file>
+      <file change="CLOUDFLARE_API_TOKEN">devops/deploy/.env.prod.example</file>
+    </changedFiles>
+  </codeChanges>
+
+  <verification performedOn="2026-12-04" environment="local workstation (no access to the real Proxmox/MikroTik/Cloudflare)">
+    <result tool="shellcheck (koalaman/shellcheck:stable)" scope="devops/homelab/**/*.sh, devops/deploy/*.sh" status="passed"/>
+    <result tool="bash -n" scope="devops/homelab/**/*.sh" status="passed"/>
+    <result tool="docker build --target caddy_builder" scope="Caddy з модулями dns.providers.cloudflare, http.ip_sources.cloudflare" status="passed"/>
+    <result tool="caddy validate" scope="Caddyfile з prod-змінними (власний образ) і dev-змінними (caddy:2.10-alpine)" status="passed"/>
+    <result tool="docker compose config" scope="compose.yaml + compose.prod.yaml" status="passed"/>
+    <result tool="mock Cloudflare API" scope="cf-ddns.sh: оновлення, створення запису, кешування IP" status="passed"/>
+    <result tool="render-rsc.sh" scope="генерація RouterOS-скрипта з прикладом конфігурації" status="passed"/>
+    <result tool="yaml.safe_load" scope=".github/workflows/ci.yml" status="passed"/>
+    <notVerified>
+      <item>Виконання скриптів на реальних Proxmox, VM, MikroTik і в Cloudflare — stage status "pending" до першого запуску</item>
+      <item>Синтаксис RouterOS-скрипта перевіряється лише під час /import на роутері (verbose=yes покаже помилку)</item>
+      <item>Повна збірка образу caddy_prod (залежить від php_prod) — виконає CI</item>
+    </notVerified>
+  </verification>
+
+  <rollout status="pending">
+    <step ref="0"/><step ref="1"/><step ref="2"/><step ref="3"/><step ref="4"/>
+    <step ref="5"/><step ref="6"/><step ref="7"/><step ref="8"/>
+  </rollout>
+
+  <risks>
+    <risk status="closed" note="провайдер надає білий IP (2026-12-04)" mitigation="білий IP у провайдера або Cloudflare Tunnel">CGNAT у провайдера — port forwarding неможливий</risk>
+    <risk mitigation="фото зменшувати або імпортувати з колекції">Ліміт тіла запиту Cloudflare Free — 100 МБ</risk>
+    <risk mitigation="приватний репозиторій або approval для зовнішніх контриб'юторів">Self-hosted runner виконує код із workflow</risk>
+    <risk mitigation="restic у зовнішнє сховище + vzdump VM">Відмова диска домашнього сервера</risk>
+    <risk mitigation="ДБЖ; автостарт VM (onboot) і restart: unless-stopped">Відключення електроенергії</risk>
+  </risks>
+</deploymentReport>

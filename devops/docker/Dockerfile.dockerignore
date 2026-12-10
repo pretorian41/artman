@@ -1,0 +1,24 @@
+# Build context is the repository root. Only project/ and devops/docker/ go into the image.
+*
+!project
+!devops/docker
+
+project/vendor
+project/var
+project/tests
+project/public/assets
+project/public/bundles
+project/assets/vendor
+project/.env.local
+project/.env.*.local
+project/.phpunit.cache
+project/phpstan.dist.neon
+project/phpunit.dist.xml
+project/.php-cs-fixer*
+
+# Packages (composer path repositories): code only, without their own vendor/ and tests.
+project/packages/*/vendor
+project/packages/*/composer.lock
+project/packages/*/tests
+project/packages/*/.phpunit.cache
+project/packages/*/phpunit.dist.xml

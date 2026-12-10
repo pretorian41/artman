@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# shellcheck shell=bash
+# Shared functions for backup scripts. Loaded via `source`.
+set -euo pipefail
+
+# shellcheck disable=SC1091 # created by backup-entrypoint at startup
+[ -f /etc/backup.env ] && source /etc/backup.env
+
+export PGHOST="${PGHOST:-database}"
+export PGUSER="${PGUSER:?PGUSER is required}"
+export PGPASSWORD="${PGPASSWORD:?PGPASSWORD is required}"
+export PGDATABASE="${PGDATABASE:?PGDATABASE is required}"
+
+log() { echo "[$(basename "$0") $(date +%FT%T%z)] $*"; }
+
+# Heartbeat (e.g. healthchecks.io): monitoring learns both about failures and about backup not running.
+ping_heartbeat() {
+    local suffix="${1:-}"
+    [ -n "${BACKUP_HEARTBEAT_URL:-}" ] || return 0
+    curl -fsS -m 10 --retry 3 "${BACKUP_HEARTBEAT_URL}${suffix}" >/dev/null || log "WARN: heartbeat ping failed"
+}
+
+on_error() {
+    log "FAILED (line $1)"
+    ping_heartbeat /fail
+}

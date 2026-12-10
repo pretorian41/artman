@@ -1,0 +1,23 @@
+# Social media publishing: core (artman/social-publishing-bundle) + integration bundles.
+# New integration: composer require, a line in bundles.php, a social_<key> transport in messenger.yaml
+# and a dedicated worker in devops/compose.yaml.
+social_publishing:
+    subject_class: App\Domain\Catalog\Entity\Project
+    token_key: '%env(SOCIAL_TOKEN_KEY)%'
+    # Each platform has its own queue and worker (social_instagram, social_pinterest).
+    transport_pattern: 'social_%s'
+
+instagram:
+    app_id: '%env(INSTAGRAM_APP_ID)%'
+    app_secret: '%env(INSTAGRAM_APP_SECRET)%'
+    graph_version: '%env(INSTAGRAM_GRAPH_VERSION)%'
+
+pinterest:
+    app_id: '%env(PINTEREST_APP_ID)%'
+    app_secret: '%env(PINTEREST_APP_SECRET)%'
+    api_base: '%env(PINTEREST_API_BASE)%'
+
+when@test:
+    social_publishing:
+        # No real requests to social media APIs in tests (see services_test.yaml).
+        http_client: test.social_http_client

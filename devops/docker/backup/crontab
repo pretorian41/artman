@@ -1,0 +1,5 @@
+# Times are Europe/Kyiv (container TZ). Output goes to docker logs.
+# Daily backup: DB + photos, retention, dump integrity check.
+30 2 * * * /usr/local/bin/backup > /proc/1/fd/1 2>&1
+# Weekly restore check: dump → temporary DB, row count comparison, photo file check.
+0 5 * * 0 /usr/local/bin/verify-restore > /proc/1/fd/1 2>&1

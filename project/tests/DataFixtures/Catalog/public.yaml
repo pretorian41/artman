@@ -1,0 +1,80 @@
+# Public part: a status/visibility matrix + publication dates for checking sorting.
+# Published projects are built by a factory via domain methods (publish() requires photos).
+
+App\Domain\Catalog\Entity\Category:
+    cat_painting:
+        __construct: ['Живопис (тест)']
+        slug: test-painting
+        position: 100
+        description: 'Олія, акрил та акварель.'
+        nameEn: 'Painting (test)'
+    cat_design:
+        __construct: ['Дизайн (тест)']
+        slug: test-design
+        position: 101
+    cat_hidden:
+        __construct: ['Прихована (тест)']
+        slug: test-hidden
+        isActive: false
+
+App\Domain\Catalog\Entity\Tag:
+    tag_acrylic:
+        __construct: ['Акрил', 'test-acrylic']
+        nameEn: 'Acrylic'
+    tag_unused:
+        __construct: ['Не використовується', 'test-unused']
+
+App\Domain\Catalog\Entity\Project:
+    p_oldest:
+        __factory:
+            'App\Tests\Support\CatalogFixtureFactory::published': ['Найстаріша', 'test-oldest', '2026-01-01 10:00', '@cat_painting']
+    p_featured:
+        __factory:
+            'App\Tests\Support\CatalogFixtureFactory::published': ['Рекомендована', 'test-featured', '2026-02-01 10:00', '@cat_painting', 'PUBLIC', true, ['@tag_acrylic']]
+    p_newest:
+        __factory:
+            'App\Tests\Support\CatalogFixtureFactory::published': ['Найновіша', 'test-newest', '2026-03-01 10:00', '@cat_design', 'PUBLIC', false, ['@tag_acrylic'], 3]
+        titleEn: 'Newest'
+        descriptionEn: 'English description.'
+    p_in_hidden_category:
+        __factory:
+            'App\Tests\Support\CatalogFixtureFactory::published': ['У прихованій категорії', 'test-in-hidden-category', '2026-01-15 10:00', '@cat_hidden']
+    p_private:
+        __factory:
+            'App\Tests\Support\CatalogFixtureFactory::published': ['Приватна', 'test-private', '2026-02-15 10:00', '@cat_painting', 'PRIVATE']
+    p_social_only:
+        __factory:
+            'App\Tests\Support\CatalogFixtureFactory::published': ['Лише соцмережі', 'test-social-only', '2026-02-20 10:00', '@cat_painting', 'SOCIAL_ONLY']
+    p_archived:
+        __factory:
+            'App\Tests\Support\CatalogFixtureFactory::published': ['Архівна', 'test-archived', '2026-02-25 10:00', '@cat_painting', 'PUBLIC', false, [], 1, true]
+    p_draft:
+        __construct: ['Чернетка', ]
+        slug: test-draft
+        category: '@cat_painting'
+
+App\Domain\Site\Entity\SiteSettings:
+    settings:
+        __construct: ['Тестова Художниця']
+        artistNameEn: 'Test Artist'
+        tagline: 'Тестовий підзаголовок'
+        contactEmail: 'artist@test.local'
+
+# Editable pages (artman/content-pages-bundle).
+Artman\ContentPages\Entity\Page:
+    page_about:
+        __construct: ['about']
+
+Artman\ContentPages\Entity\PageTranslation:
+    page_about_uk:
+        __factory:
+            'App\Tests\Support\CatalogFixtureFactory::pageTranslation': ['@page_about', 'uk', "Перший абзац.\nДругий рядок.\n\nДругий абзац."]
+
+Artman\SocialLinks\Entity\SocialLink:
+    social_instagram:
+        __construct: ['https://instagram.com/test']
+        position: 0
+    social_hidden:
+        __construct: ['https://x.com/test']
+        position: 1
+        visible: false

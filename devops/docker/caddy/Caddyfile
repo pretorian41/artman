@@ -1,0 +1,58 @@
+{
+	{$CADDY_GLOBAL_OPTIONS}
+	# Prod behind Cloudflare (compose.prod.yaml): "acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}" —
+	# the certificate is obtained and renewed via DNS-01. Empty in dev.
+	{$CADDY_ACME_DNS}
+	servers {
+		# Prod: "cloudflare" (caddy-cloudflare-ip module) + CF-Connecting-IP; dev: private networks.
+		trusted_proxies {$CADDY_TRUSTED_PROXIES:static private_ranges}
+		client_ip_headers {$CADDY_CLIENT_IP_HEADERS:X-Forwarded-For}
+	}
+}
+
+{$SERVER_NAME:localhost} {
+	root * /app/public
+	encode zstd gzip
+
+	log {
+		output stdout
+		format json
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy same-origin
+		{$HSTS_HEADER}
+	}
+
+	# PHP-FPM service endpoints are not exposed externally.
+	respond /fpm-* 404
+
+	# Public derived images from local storage (originals are NOT published).
+	# These URLs are also used by Instagram/Pinterest, hence HTTPS only in prod.
+	handle_path /media/* {
+		@public_media path /optimized/* /thumbnails/*
+		handle @public_media {
+			root * /srv/media
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		respond 404
+	}
+
+	# Compiled AssetMapper assets have a hash in their name.
+	@versioned_assets path /assets/*
+	header @versioned_assets Cache-Control "public, max-age=31536000, immutable"
+
+	php_fastcgi {$PHP_UPSTREAM:php:9000} {
+		root /app/public
+	}
+
+	file_server {
+		hide *.php
+	}
+}
