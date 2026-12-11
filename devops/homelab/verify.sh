@@ -52,6 +52,17 @@ else
     fail "could not read the edge certificate"
 fi
 
+log "3a. Aliases redirect to https://${DOMAIN}"
+# shellcheck disable=SC2086  # DOMAIN_ALIASES is a space-separated list on purpose
+for alias in ${DOMAIN_ALIASES:-}; do
+    read -r code target <<<"$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 "https://${alias}/health" 2>/dev/null || true)"
+    if [[ "$code" == 30[18] && "$target" == "https://${DOMAIN}/health" ]]; then
+        ok "${alias} -> ${target} (${code})"
+    else
+        fail "${alias}: expected a permanent redirect to https://${DOMAIN}/health, got '${code} ${target}'"
+    fi
+done
+
 log "4. Application /health"
 health="$(curl -sS --max-time 15 "https://${DOMAIN}/health")"
 if [[ "$health" =~ \"status\":\ ?\"ok\" ]]; then

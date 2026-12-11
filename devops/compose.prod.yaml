@@ -32,6 +32,7 @@ services:
     image: ${IMAGE_PREFIX:?}/caddy:${IMAGE_TAG:?}
     environment:
       SERVER_NAME: ${SERVER_NAME:?}
+      SERVER_ALIASES: ${SERVER_ALIASES:-}
       HSTS_HEADER: Strict-Transport-Security "max-age=31536000; includeSubDomains"
       # Behind Cloudflare (docs/deploy-proxmox.md): Let's Encrypt via DNS-01 with a Zone:DNS:Edit token,
       # real client IP from CF-Connecting-IP, trusted only from Cloudflare networks.

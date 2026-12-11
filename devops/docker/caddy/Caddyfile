@@ -10,7 +10,14 @@
 	}
 }
 
-{$SERVER_NAME:localhost} {
+# SERVER_ALIASES (space-separated, may be empty): extra domains that redirect to SERVER_NAME.
+# Env placeholders are substituted before parsing, so an empty value simply disappears.
+{$SERVER_NAME:localhost} {$SERVER_ALIASES} {
+	# One canonical host for SEO and social previews: every alias -> https://SERVER_NAME, path kept.
+	# "alias.invalid" never matches; it keeps the matcher non-empty when SERVER_ALIASES is empty or unset (dev).
+	@alias host alias.invalid {$SERVER_ALIASES}
+	redir @alias https://{$SERVER_NAME}{uri} permanent
+
 	root * /app/public
 	encode zstd gzip
 

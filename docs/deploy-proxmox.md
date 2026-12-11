@@ -49,7 +49,7 @@
 4. Образи в GHCR зібрані CI (пуш у `main`) — вони вже містять Caddy з модулями Cloudflare.
 5. Два API-токени Cloudflare (My Profile → API Tokens):
    - **setup** (тимчасовий): Zone:Zone:Read, Zone:DNS:Edit, Zone:Zone Settings:Edit — для етапу 5, потім видалити;
-   - **server** (шаблон «Edit zone DNS», лише ця зона) → `CLOUDFLARE_API_TOKEN` у `.env.prod`
+   - **server** (шаблон «Edit zone DNS», Zone Resources — **усі зони сайту**, напр. `surelo.art` і `surelo.pp.ua`) → `CLOUDFLARE_API_TOKEN` у `.env.prod`
      (Caddy DNS-01; DDNS — лише при `CF_DDNS=yes`).
 
 ## Етапи
@@ -62,6 +62,25 @@ cp devops/deploy/.env.prod.example ~/artman.env.prod                 # запо�
 ```
 
 `VM_IP` — статична адреса **поза DHCP-пулом** MikroTik (`/ip pool print`).
+
+### Кілька доменів
+
+Основний домен — `DOMAIN` (= `SERVER_NAME`), додаткові — `DOMAIN_ALIASES` (= `SERVER_ALIASES` у `.env.prod`),
+через пробіл, без лапок, напр. `www.surelo.art surelo.pp.ua www.surelo.pp.ua`. Caddy отримує сертифікат для
+кожного і віддає з додаткових **301 на основний** зі збереженням шляху (один канонічний адрес для SEO і соцмереж).
+Усі зони мають бути в Cloudflare, а токен `CLOUDFLARE_API_TOKEN` — мати доступ до кожної. DDNS (`CF_DDNS=yes`)
+оновлює лише `DOMAIN` у `CF_ZONE_NAME`; при статичному IP це не потрібно.
+
+Перехід на новий основний домен (напр. з `surelo.pp.ua` на `surelo.art`):
+
+1. Додати нову зону в Cloudflare, змінити NS у реєстратора; додати зону в обидва токени.
+2. `homelab.env`: `DOMAIN=surelo.art`, `CF_ZONE_NAME=surelo.art`,
+   `DOMAIN_ALIASES=www.surelo.art surelo.pp.ua www.surelo.pp.ua`; те саме в `.env.prod`
+   (`SERVER_NAME`, `SERVER_ALIASES`).
+3. `CF_SETUP_TOKEN=... cloudflare/setup-zone.sh`, потім `vm/push-to-vm.sh <.env.prod>` і `./deploy.sh <sha>`
+   (або наступний push у `main`): Caddy отримає нові сертифікати, старий домен почне віддавати 301.
+4. Instagram/Pinterest: додати новий redirect URI в кабінетах розробника (старий лишити до перепідключення).
+   Google Search Console — «Зміна адреси».
 
 ### 1. Хост Proxmox — `proxmox/prepare-host.sh`
 
@@ -101,7 +120,7 @@ SSH лише за ключем, ліміт journald, `/opt/artman`, монтув
 CF_SETUP_TOKEN=... devops/homelab/cloudflare/setup-zone.sh      # IP береться з PUBLIC_IP, можна з будь-якої мережі
 ```
 
-A-запис `DOMAIN` → `PUBLIC_IP` (proxied), SSL **Full (strict)**, Always Use HTTPS, Automatic HTTPS Rewrites,
+A-записи `DOMAIN` і кожного з `DOMAIN_ALIASES` → `PUBLIC_IP` (proxied; зону кожного домену скрипт знаходить сам); для кожної зони — SSL **Full (strict)**, Always Use HTTPS, Automatic HTTPS Rewrites,
 min TLS 1.2, TLS 1.3, HTTP/3. Вручну: **Bot Fight Mode — вимкнено** (інакше Instagram/Pinterest не завантажать фото).
 
 ### 6. MikroTik — `mikrotik/render-rsc.sh`

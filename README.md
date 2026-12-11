@@ -135,7 +135,9 @@ devops/homelab/verify.sh
 
 - Згенерувати: `APP_SECRET` (`openssl rand -hex 32`), `POSTGRES_PASSWORD`, `SOCIAL_TOKEN_KEY`, `RESTIC_PASSWORD`
   (`openssl rand -base64 32`). Копію `RESTIC_PASSWORD` зберегти поза сервером — без нього backup не відновити.
-- `CLOUDFLARE_API_TOKEN` — токен «Edit zone DNS» лише для зони сайту (Caddy отримує й оновлює сертифікат).
+- `SERVER_NAME` — основний домен; `SERVER_ALIASES` — додаткові через пробіл (301 на основний), напр.
+  `SERVER_ALIASES=www.surelo.art surelo.pp.ua www.surelo.pp.ua`.
+- `CLOUDFLARE_API_TOKEN` — токен «Edit zone DNS» для всіх зон сайту (Caddy отримує й оновлює сертифікати).
 - `RESTIC_REPOSITORY` — сховище backup **поза** сервером (S3/B2, Storage Box).
 - `INSTAGRAM_*`, `PINTEREST_*` — необов'язкові; без них сайт працює, публікація в соцмережі вимкнена
   (підключення — [docs/operations.md](docs/operations.md)).

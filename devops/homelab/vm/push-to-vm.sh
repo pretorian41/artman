@@ -35,6 +35,9 @@ if [ -n "$ENV_PROD" ]; then
     [ -n "$cf_token" ] || die "CLOUDFLARE_API_TOKEN is empty in $ENV_PROD"
     env_server_name="$(grep -E '^SERVER_NAME=' "$ENV_PROD" | cut -d= -f2- || true)"
     [ "$env_server_name" = "$DOMAIN" ] || die "SERVER_NAME in $ENV_PROD ($env_server_name) != DOMAIN ($DOMAIN)"
+    env_aliases="$(grep -E '^SERVER_ALIASES=' "$ENV_PROD" | cut -d= -f2- || true)"
+    [ "$env_aliases" = "${DOMAIN_ALIASES:-}" ] \
+        || die "SERVER_ALIASES in $ENV_PROD ($env_aliases) != DOMAIN_ALIASES (${DOMAIN_ALIASES:-})"
 fi
 
 log "Running bootstrap.sh on the VM (a few minutes on the first run)"
