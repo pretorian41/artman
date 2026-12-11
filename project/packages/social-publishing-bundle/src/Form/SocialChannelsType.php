@@ -13,6 +13,7 @@ use Artman\SocialPublishing\Service\PublicationSynchronizer;
 use Artman\SocialPublishing\Subject\PublishableSubjectInterface;
 use Artman\SocialPublishing\Subject\SubjectProviderInterface;
 use Artman\SocialPublishing\Text;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -44,6 +45,8 @@ final class SocialChannelsType extends AbstractType
         private readonly SubjectProviderInterface $subjects,
         private readonly PublicationSynchronizer $synchronizer,
         private readonly TranslatorInterface $translator,
+        #[Autowire(param: 'social_publishing.timezone')]
+        private readonly string $timezone,
     ) {
     }
 
@@ -76,6 +79,10 @@ final class SocialChannelsType extends AbstractType
             'help' => 'form.scheduled_at_help',
             'widget' => 'single_text',
             'input' => 'datetime_immutable',
+            // datetime-local carries no zone: the admin types local time of the configured zone,
+            // the model gets an absolute moment (stored as timestamptz).
+            'view_timezone' => $this->timezone,
+            'model_timezone' => 'UTC',
             'required' => false,
         ]);
 

@@ -1493,6 +1493,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     subject_class?: scalar|Param|null, // Doctrine entity implementing Artman\SocialPublishing\Subject\PublishableSubjectInterface
  *     token_key?: scalar|Param|null, // Base64-encoded 32-byte key for encrypting OAuth tokens (openssl rand -base64 32)
  *     transport_pattern?: scalar|Param|null, // sprintf pattern of the Messenger transport per integration, e.g. "social_%s". Null: route PublishPublication with framework.messenger.routing // Default: null
+ *     timezone?: scalar|Param|null, // Time zone in which users enter and see publication dates (e.g. "Europe/Kyiv"). Null: PHP default (date.timezone) // Default: null
  *     http_client?: scalar|Param|null, // HTTP client service used by integrations (tests replace it with MockHttpClient) // Default: "http_client"
  * }
  * @psalm-type InstagramConfig = array{

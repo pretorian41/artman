@@ -40,6 +40,9 @@ jobs:
         with:
           php-version: '8.5'
           extensions: intl, pdo_pgsql, zip, apcu, pcntl, exif, imagick
+          # date.timezone stays UTC on purpose: the app sets its time zone in code (app.timezone),
+          # so tests prove it does not depend on php.ini.
+          ini-values: apc.enable_cli=1, memory_limit=512M
           coverage: none
           tools: composer:v2
 

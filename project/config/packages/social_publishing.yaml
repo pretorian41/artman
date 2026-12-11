@@ -6,6 +6,8 @@ social_publishing:
     token_key: '%env(SOCIAL_TOKEN_KEY)%'
     # Each platform has its own queue and worker (social_instagram, social_pinterest).
     transport_pattern: 'social_%s'
+    # Time zone in which admins enter and see publication dates.
+    timezone: '%app.timezone%'
 
 instagram:
     app_id: '%env(INSTAGRAM_APP_ID)%'

@@ -1,6 +1,9 @@
 # yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
 
 parameters:
+    # Time zone of the site's people (artist, admins): form input, admin and site dates, schedules.
+    # Applied explicitly in code (Kernel::boot, Twig, social_publishing) — independent of php.ini date.timezone.
+    app.timezone: Europe/Kyiv
     # Root of the local photo storage (outside public/, a persistent volume in Docker).
     # Inside: originals/, optimized/, thumbnails/. Only relative paths are stored in the DB.
     app.media_storage_dir: '%env(resolve:MEDIA_STORAGE_DIR)%'

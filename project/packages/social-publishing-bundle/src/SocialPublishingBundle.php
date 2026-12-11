@@ -19,6 +19,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  *         subject_class: App\Entity\Project        # implements PublishableSubjectInterface
  *         token_key: '%env(SOCIAL_TOKEN_KEY)%'     # openssl rand -base64 32
  *         transport_pattern: 'social_%s'           # queue per platform: social_instagram, social_pinterest
+ *         timezone: Europe/Kyiv                    # zone of the publication date field (default: PHP default)
  */
 final class SocialPublishingBundle extends AbstractBundle
 {
@@ -39,6 +40,10 @@ final class SocialPublishingBundle extends AbstractBundle
                 ->end()
                 ->scalarNode('transport_pattern')
                     ->info('sprintf pattern of the Messenger transport per integration, e.g. "social_%s". Null: route PublishPublication with framework.messenger.routing')
+                    ->defaultNull()
+                ->end()
+                ->scalarNode('timezone')
+                    ->info('Time zone in which users enter and see publication dates (e.g. "Europe/Kyiv"). Null: PHP default (date.timezone)')
                     ->defaultNull()
                 ->end()
                 ->scalarNode('http_client')
@@ -73,13 +78,14 @@ final class SocialPublishingBundle extends AbstractBundle
     }
 
     /**
-     * @param array{subject_class: string, token_key: string, transport_pattern: ?string, http_client: string} $config
+     * @param array{subject_class: string, token_key: string, transport_pattern: ?string, timezone: ?string, http_client: string} $config
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->parameters()
             ->set('social_publishing.token_key', $config['token_key'])
-            ->set('social_publishing.transport_pattern', $config['transport_pattern']);
+            ->set('social_publishing.transport_pattern', $config['transport_pattern'])
+            ->set('social_publishing.timezone', $config['timezone'] ?? date_default_timezone_get());
 
         $container->import('../config/services.php');
 
